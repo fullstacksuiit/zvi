@@ -149,7 +149,8 @@ def page(path, title, description, json_ld, nav_book, body, bar):
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="theme-color" content="#ffffff" />
 <link rel="icon" type="image/png" href="/logo-96.png" />
-<link rel="apple-touch-icon" href="/logo-96.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/pages.css" />
 <meta property="og:title" content="{escape(title)}" />
 <meta property="og:description" content="{escape(description)}" />
@@ -181,6 +182,7 @@ def page(path, title, description, json_ld, nav_book, body, bar):
   <div class="wrap">
     <div><strong>Zain Ventures India (Zain bus)</strong>Rourkela, Odisha 769001<br /><a class="map-link" href="{MAPS}" rel="noopener">Find us on Google Maps</a></div>
     <div><strong>Contact</strong><span class="reach"><a href="tel:{PHONE}">{PHONE_TEXT}</a><a class="ico" href="tel:{PHONE}" aria-label="Call {PHONE_TEXT}">{CALL_ICON}</a><a class="ico" href="https://wa.me/{HIRE_WHATSAPP}" aria-label="WhatsApp {PHONE_TEXT}">{WA_ICON}</a></span><a href="mailto:zainventures@outlook.com">zainventures@outlook.com</a></div>
+    <div class="app-install" data-install hidden><strong>App</strong><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Install the app</button></div>
     <div class="legal">© 2026 Zain Ventures India · Made by <a href="https://strix.co.in" rel="noopener">Strix</a></div>
   </div>
 </footer>
@@ -189,6 +191,7 @@ def page(path, title, description, json_ld, nav_book, body, bar):
   {bar}
 </nav>
 {DATE_SCRIPT}
+<script src="/app.js" defer></script>
 </body>
 </html>
 """

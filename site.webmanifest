@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Zain Ventures India — Rourkela to Patna Daily AC Bus",
   "short_name": "Zain Ventures",
   "description": "Daily AC bus between Rourkela and Patna. Bus and car hire in Rourkela.",
@@ -15,16 +16,22 @@
   ],
   "icons": [
     {
-      "src": "logo-96.png",
-      "sizes": "96x96",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "logo.png",
-      "sizes": "420x417",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

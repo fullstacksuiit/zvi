@@ -12,7 +12,7 @@
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#ffffff" />
 <link rel="icon" type="image/png" href="logo-96.png" />
-<link rel="apple-touch-icon" href="logo-96.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="site.webmanifest" />
 <link rel="preconnect" href="https://fleetmanager.pythonanywhere.com" />
 
@@ -501,6 +501,16 @@
   .reach a:first-child { margin-right: 4px; font-size: 15px; }
   .ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--white); box-shadow: inset 0 0 0 1px var(--hair); }
   .call-i { flex: none; width: 18px; height: 18px; color: var(--ink); }
+  .app-install[hidden] { display: none; }
+  .app-install button { margin-top: 6px; min-height: 44px; padding: 0 18px; border: 1px solid var(--hair); border-radius: 22px; background: var(--white); color: var(--ink); font: 600 15px var(--font); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .app-install button:hover { border-color: var(--ink); }
+  .app-install svg { width: 18px; height: 18px; }
+  .install-tip { width: min(360px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 18px; background: var(--white); color: var(--ink); }
+  .install-tip::backdrop { background: rgba(0, 0, 0, .45); }
+  .install-tip h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.02em; }
+  .install-tip ol { margin: 14px 0 18px; padding-left: 20px; display: grid; gap: 8px; }
+  .install-tip svg { width: 18px; height: 18px; vertical-align: -3px; }
+  .install-tip button { width: 100%; min-height: 46px; border: 0; border-radius: 23px; background: var(--green); color: var(--white); font: 600 16px var(--font); cursor: pointer; }
   .foot .legal { padding-top: 18px; border-top: 1px solid var(--hair); display: flex; align-items: center; gap: 10px; }
   .foot .legal::before { content: ""; width: 24px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .15); }
 
@@ -686,6 +696,7 @@
   <div class="wrap">
     <div><strong>Zain Ventures India (Zain bus)</strong>Rourkela, Odisha 769001<br /><a class="map-link" href="https://www.google.com/maps?cid=4369737631760114957" rel="noopener">Find us on Google Maps</a></div>
     <div><strong>Contact</strong><span class="reach"><a href="tel:+919337000323">+91 93370 00323</a><a class="ico" href="tel:+919337000323" aria-label="Call +91 93370 00323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg></a><a class="ico" href="https://wa.me/919337000323" aria-label="WhatsApp +91 93370 00323"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg></a></span><a href="mailto:zainventures@outlook.com">zainventures@outlook.com</a></div>
+    <div class="app-install" data-install hidden><strong>App</strong><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Install the app</button></div>
     <div class="routes"><strong>Routes</strong><a href="/rourkela-to-patna-bus/">Rourkela to Patna</a><a href="/patna-to-rourkela-bus/">Patna to Rourkela</a><a href="/rourkela-to-gaya-bus/">Rourkela to Gaya</a><a href="/gaya-to-rourkela-bus/">Gaya to Rourkela</a><a href="/rourkela-to-gumla-bus/">Rourkela to Gumla</a><a href="/gumla-to-patna-bus/">Gumla to Patna</a><a href="/patna-to-gumla-bus/">Patna to Gumla</a><a href="/simdega-to-patna-bus/">Simdega to Patna</a><a href="/lohardaga-to-patna-bus/">Lohardaga to Patna</a><a href="/chatra-to-patna-bus/">Chatra to Patna</a><a href="/bus-hire-rourkela/">Bus hire</a><a href="/car-hire-rourkela/">Car hire</a></div>
     <div class="legal"><span>© 2026 Zain Ventures India · Made by <a href="https://strix.co.in" rel="noopener">Strix</a></span></div>
   </div>
@@ -871,5 +882,6 @@
     draw();
   })();
 </script>
+<script src="/app.js" defer></script>
 </body>
 </html>

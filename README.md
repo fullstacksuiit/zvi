@@ -12,6 +12,8 @@ The site at https://zainventures.in. It shows two services: the daily Rourkela �
 - `logo.webp` — the logo on the page. `logo.png` and `logo-96.png` are for the favicon, the manifest and social previews.
 - `llms.txt` — the same facts in plain text, for AI assistants.
 - `site.webmanifest`, `sitemap.xml`, `robots.txt`, `CNAME` — site metadata.
+- `app.js` and `sw.js` — let visitors install the site as an app (see below).
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` — the app icons, made from `logo.png` on white.
 
 ## Facts that live in more than one place
 
@@ -27,6 +29,13 @@ The times, the fare and the stops come from the booking page. When they change, 
 - The page works without JavaScript. The script only adds motion.
 - One scroll-progress number drives the route section: the bus, the sky, the lights and the map.
 - The search in the hero loads its result in the booking card lower on the page.
+
+## App
+
+The site installs as an app (a Progressive Web App). `site.webmanifest` names the app and its icons.
+
+- `sw.js` keeps a copy of each page and file, so the app opens offline. It always tries the network first, so changes show at once. It never touches the booking page, WhatsApp or calls.
+- `app.js` shows the "Install the app" button in the footer only when the phone can install the site. On an iPhone the button shows how to add the site to the home screen. Every page loads `app.js`.
 
 ## Credits
 
