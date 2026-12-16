@@ -30,6 +30,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
   .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
   .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
   .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .brand a { display: flex; border-radius: 7px; }
   .range { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); }
   .range button { min-width: 64px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 500 14px var(--font); cursor: pointer; transition: color .2s; }
   .range button:hover { color: var(--ink); }
@@ -112,7 +113,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
 <body class="loading">
 <div class="wrap">
   <div class="top">
-    <div class="brand"><img src="https://zainventures.in/logo-96.png" alt="Zain Ventures"><span>Visitors</span></div>
+    <div class="brand"><a href="https://zainventures.in/"><img src="https://zainventures.in/logo-96.png" alt="Zain Ventures home page"></a><span>Visitors</span></div>
     <div class="range" role="group" aria-label="Period">
       <button type="button" data-days="7">7 days</button><button type="button" data-days="30">30 days</button><button type="button" data-days="90">90 days</button>
     </div>
