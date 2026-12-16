@@ -4,6 +4,7 @@ import { DASHBOARD } from "./dashboard.js";
 const GOATCOUNTER = "https://zvi.goatcounter.com/api/v0";
 const RANGES = [7, 30, 90];
 const DAY_MS = 86_400_000;
+const IST_OFFSET_MS = 330 * 60_000;
 
 export default {
   async fetch(request, env) {
@@ -30,9 +31,12 @@ export default {
 const PRIVATE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
 
 async function summary(days, key) {
-  const end = nextHour(new Date());
-  const start = new Date(end - days * DAY_MS);
-  const previousStart = new Date(start - days * DAY_MS);
+  // Periods start at midnight in India, so each bar is one whole calendar day and the two periods line up day by day.
+  const now = new Date();
+  const firstMidnight = istMidnight(now).getTime() - (days - 1) * DAY_MS;
+  const end = nextHour(now);
+  const start = nextHour(new Date(firstMidnight));
+  const previousStart = nextHour(new Date(firstMidnight - days * DAY_MS));
   const range = { start: start.toISOString(), end: end.toISOString() };
 
   const [current, previous, sources, systems, countries, regions] = await Promise.all([
@@ -50,7 +54,8 @@ async function summary(days, key) {
     days,
     total: current.total ?? 0,
     previous: previous.total ?? 0,
-    daily: (current.stats ?? []).map((stat) => ({ day: stat.day, visitors: stat.daily ?? 0 })),
+    daily: lastDays(current, days),
+    previousDaily: lastDays(previous, days),
     sources: rows(sources, "Direct or an app"),
     systems: rows(systems, "Unknown").map((row) => ({ ...row, name: DEVICE_NAMES[row.name] ?? row.name })),
     places: states.length ? states : rows(countries, "Unknown"),
@@ -59,6 +64,17 @@ async function summary(days, key) {
 }
 
 const DEVICE_NAMES = { iOS: "iPhone or iPad", macOS: "Mac", Windows: "Windows computer", Linux: "Linux computer" };
+
+// GoatCounter takes whole hours and India is 5½ hours ahead of UTC, so a range can spill 30 minutes into the day before; keep only the days asked for.
+function lastDays(response, days) {
+  return (response.stats ?? []).slice(-days).map((stat) => ({ day: stat.day, visitors: stat.daily ?? 0 }));
+}
+
+function istMidnight(date) {
+  const ist = new Date(date.getTime() + IST_OFFSET_MS);
+  ist.setUTCHours(0, 0, 0, 0);
+  return new Date(ist.getTime() - IST_OFFSET_MS);
+}
 
 function rows(response, blankName) {
   return (response.stats ?? []).map((stat) => ({ name: stat.name || blankName, visitors: stat.count ?? 0 }));

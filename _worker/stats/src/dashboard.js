@@ -13,13 +13,13 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
 <style>
   :root {
     --page: #ffffff; --ink: #1d1d1f; --grey: #6e6e73; --hair: #e8e8ed; --track: #f0f0f3;
-    --bar: #1a7548; --up: #1f6b45; --down: #b3261e; --chip: #f5f5f7;
+    --bar: #1a7548; --ghost: #aeaeb2; --up: #1f6b45; --down: #b3261e; --chip: #f5f5f7; --knob: #ffffff;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
     --ease: cubic-bezier(.28, .11, .32, 1);
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --page: #000000; --ink: #f5f5f7; --grey: #98989d; --hair: #2c2c2e; --track: #1c1c1e; --bar: #3fb27f; --up: #3fb27f; --down: #ff6961; --chip: #1c1c1e; }
+    :root { --page: #000000; --ink: #f5f5f7; --grey: #98989d; --hair: #2c2c2e; --track: #1c1c1e; --bar: #3fb27f; --ghost: #48484a; --up: #3fb27f; --down: #ff6961; --chip: #2c2c2e; --knob: #f5f5f7; }
   }
   *, *::before, *::after { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.47 var(--font); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
@@ -39,17 +39,31 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
   .compare { margin-top: 14px; font-size: clamp(19px, 2.4vw, 24px); line-height: 1.3; letter-spacing: -.015em; color: var(--grey); }
   .compare.up { color: var(--up); } .compare.down { color: var(--down); }
 
-  .chart { position: relative; height: 300px; margin-top: 48px; }
+  .chart-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 44px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--grey); }
+  .legend[hidden] { display: none; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--bar); }
+  .legend i.then { background: var(--ghost); }
+  .switch { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 400 15px var(--font); letter-spacing: -.01em; cursor: pointer; }
+  .switch .knob { position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--hair); transition: background-color .25s var(--ease); }
+  .switch .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--ease); }
+  .switch[aria-checked="true"] .knob { background: var(--bar); box-shadow: none; }
+  .switch[aria-checked="true"] .knob::after { transform: translateX(16px); }
+  .chart { position: relative; height: 300px; margin-top: 20px; }
   .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .chart text { fill: var(--grey); font: 12px var(--font); font-variant-numeric: tabular-nums; }
   .chart text.value { fill: var(--ink); font-size: 13px; font-weight: 600; }
   .chart text.now { fill: var(--ink); font-weight: 600; }
   .grid { stroke: var(--hair); stroke-width: 1; shape-rendering: crispEdges; }
   .bars path { fill: var(--bar); transition: opacity .15s; }
+  .comparing .bars path { stroke: var(--page); stroke-width: 4px; paint-order: stroke; }
+  .ghosts path { fill: var(--ghost); animation: fade .35s var(--ease) both; }
+  @keyframes fade { from { opacity: 0; } }
   .bars.hovering path { opacity: .3; } .bars.hovering path.on { opacity: 1; }
   .grow .bars path { transform-box: fill-box; transform-origin: bottom; animation: grow .7s var(--ease) both; }
   @keyframes grow { from { transform: scaleY(0); } }
-  @media (prefers-reduced-motion: reduce) { .grow .bars path { animation: none; } .track i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .grow .bars path, .ghosts path { animation: none; } .track i, .switch .knob, .switch .knob::after { transition: none; } }
   .tip { position: absolute; top: -8px; padding: 8px 12px; border-radius: 12px; background: var(--page); box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.06); font-size: 13px; line-height: 1.35; color: var(--grey); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
   .tip b { display: block; font-size: 17px; color: var(--ink); font-weight: 600; letter-spacing: -.02em; }
   details { margin-top: 20px; font-size: 14px; color: var(--grey); }
@@ -77,7 +91,6 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
   .track { height: 3px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden; }
   .track i { display: block; height: 100%; border-radius: 2px; background: var(--bar); transform-origin: left; transition: transform .6s var(--ease); }
   .empty { font-size: 15px; color: var(--grey); }
-  .note { margin-top: 64px; max-width: 40em; font-size: 13px; line-height: 1.5; color: var(--grey); }
   main { transition: opacity .2s; }
   .loading main { opacity: .35; }
 
@@ -87,7 +100,9 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     .brand span { display: none; }
     .range button { min-width: 0; }
     .headline { margin-top: 24px; }
-    .chart { height: 240px; margin-top: 36px; }
+    .chart-head { margin-top: 32px; }
+    .switch { margin-left: 0; font-size: 14px; }
+    .chart { height: 240px; }
     .facts div + div { padding-left: 14px; }
     .facts dt, .facts dd small { font-size: 13px; }
     .lists { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 44px; }
@@ -106,8 +121,12 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     <h1 class="headline" id="headline" aria-live="polite">Counting visitors…</h1>
     <p class="compare" id="compare">&nbsp;</p>
 
+    <div class="chart-head">
+      <div class="legend" id="legend" hidden><span><i></i><span id="legend-now"></span></span><span><i class="then"></i><span id="legend-then"></span></span></div>
+      <button type="button" class="switch" id="compare-switch" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span><span id="compare-label">Compare with the period before</span></button>
+    </div>
     <div class="chart" id="chart"></div>
-    <details><summary id="table-label">Show the numbers</summary><table><thead><tr><th id="table-period">Day</th><th>Visitors</th></tr></thead><tbody id="table"></tbody></table></details>
+    <details><summary id="table-label">Show the numbers</summary><table><thead><tr><th id="table-period">Day</th><th>Visitors</th><th id="table-then">Before</th></tr></thead><tbody id="table"></tbody></table></details>
 
     <dl class="facts">
       <div><dt>Today</dt><dd><span id="today">–</span><small id="today-note">&nbsp;</small></dd></div>
@@ -121,7 +140,6 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
       <section><h2>What they used</h2><ol id="systems"></ol></section>
     </div>
 
-    <p class="note">A visitor is one person on one device within a few hours. GoatCounter counts them without cookies. Ad blockers, like the one built into Brave, hide some visits, so the real number is a little higher.</p>
   </main>
 </div>
 <script>
@@ -129,6 +147,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
   var number = new Intl.NumberFormat("en-IN");
   var SVG = "http://www.w3.org/2000/svg";
   var current = null;
+  var comparing = localStorage.getItem("compare") === "on";
   var requested = Number(new URLSearchParams(location.search).get("days"));
   var days = [7, 30, 90].indexOf(requested) >= 0 ? requested : 7;
 
@@ -189,24 +208,37 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     $("best").textContent = number.format(best.visitors);
     $("best-day").textContent = best.day && best.visitors ? dateLabel(best.day, { weekday: "short", day: "numeric", month: "short" }) : "No visits yet";
 
-    var bars = data.days === 90 ? weeks(daily) : daily.map(function (row) { return { day: row.day, visitors: row.visitors }; });
+    var bars = data.days === 90 ? weeks(daily) : daily;
+    var previousBars = data.days === 90 ? weeks(data.previousDaily) : data.previousDaily;
+    $("compare-label").textContent = "Compare with the " + data.days + " days before";
+    $("compare-switch").setAttribute("aria-checked", String(comparing));
+    $("legend").hidden = !comparing;
+    $("legend-now").textContent = "Last " + data.days + " days";
+    $("legend-then").textContent = "The " + data.days + " days before";
     $("table-label").textContent = data.days === 90 ? "Show the numbers by week" : "Show the numbers by day";
     $("table-period").textContent = data.days === 90 ? "Week from" : "Day";
     var table = $("table");
     table.replaceChildren();
-    bars.slice().reverse().forEach(function (bar) {
+    $("table-then").textContent = data.days === 90 ? "Week before" : data.days + " days before";
+    bars.slice().reverse().forEach(function (bar, reverseIndex) {
+      var then = matching(previousBars, bars, bars.length - 1 - reverseIndex);
       var tr = document.createElement("tr");
-      [dateLabel(bar.day, { weekday: "short", day: "numeric", month: "short" }), number.format(bar.visitors)].forEach(function (text) {
+      [dateLabel(bar.day, { weekday: "short", day: "numeric", month: "short" }), number.format(bar.visitors), then ? number.format(then.visitors) : "–"].forEach(function (text) {
         var td = document.createElement("td"); td.textContent = text; tr.appendChild(td);
       });
       table.appendChild(tr);
     });
 
-    drawChart(bars, data.days, animate);
+    drawChart(bars, comparing ? previousBars : null, data.days, animate);
     drawList("sources", data.sources, data.total);
     $("places-title").textContent = data.placesAre === "states" ? "Where they are in India" : "Where they are";
     drawList("places", data.places, data.total);
     drawList("systems", data.systems, data.total);
+  }
+
+  // The earlier period lines up from its end, so the last bar of each period sits in the same place.
+  function matching(previousBars, bars, index) {
+    return previousBars[index - (bars.length - previousBars.length)] || null;
   }
 
   // 90 bars are too thin to read on a phone, so the 90-day view adds the days up into weeks.
@@ -235,14 +267,16 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     return !previous || parseDay(previous.day).getMonth() !== parseDay(bar.day).getMonth() ? dateLabel(bar.day, { month: "short" }) : "";
   }
 
-  function drawChart(bars, rangeDays, animate) {
+  function drawChart(bars, previousBars, rangeDays, animate) {
     var box = $("chart");
     box.replaceChildren();
     box.classList.toggle("grow", Boolean(animate));
+    box.classList.toggle("comparing", Boolean(previousBars));
     var width = box.clientWidth, height = box.clientHeight;
     var right = 36, bottom = 28, top = 22;
     var plotWidth = width - right, plotHeight = height - top - bottom, base = top + plotHeight;
-    var max = niceTop(Math.max.apply(null, bars.map(function (bar) { return bar.visitors; }).concat(0)));
+    var values = bars.concat(previousBars || []).map(function (bar) { return bar.visitors; });
+    var max = niceTop(Math.max.apply(null, values.concat(0)));
     var chart = svg("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-label": "Visitors per " + (rangeDays === 90 ? "week" : "day") + ". The table below has every number." });
 
     [0, max / 2, max].forEach(function (tick) {
@@ -254,8 +288,11 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     var slot = plotWidth / Math.max(bars.length, 1);
     var gap = slot >= 12 ? Math.min(slot * .3, 14) : slot >= 6 ? 2 : 1;
     var barWidth = Math.max(1, Math.min(40, slot - gap));
+    // With the earlier period on, it sits behind as a wide grey bar and this period's bar narrows in front of it.
+    var currentWidth = previousBars ? Math.max(1, Math.round(barWidth * .55)) : barWidth;
+    var ghosts = svg("g", { class: "ghosts" });
     var group = svg("g", { class: "bars" });
-    chart.appendChild(group);
+    chart.append(ghosts, group);
     var tip = document.createElement("div");
     tip.className = "tip"; tip.hidden = true;
 
@@ -264,15 +301,22 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     var labelled = [bars.length - 1];
     if (bars.length - 1 - bestIndex > 1) labelled.push(bestIndex);
 
+    function column(x, columnWidth, visitors) {
+      var columnHeight = visitors / max * plotHeight;
+      var radius = Math.min(columnWidth >= 16 ? 6 : 4, columnWidth / 2, columnHeight);
+      var y = base - columnHeight;
+      return svg("path", { d: "M" + x + "," + base + "V" + (y + radius) + "Q" + x + "," + y + " " + (x + radius) + "," + y +
+        "H" + (x + columnWidth - radius) + "Q" + (x + columnWidth) + "," + y + " " + (x + columnWidth) + "," + (y + radius) + "V" + base + "Z" });
+    }
+
     bars.forEach(function (bar, index) {
       var x = index * slot + (slot - barWidth) / 2;
       var barHeight = bar.visitors / max * plotHeight;
+      var then = previousBars ? matching(previousBars, bars, index) : null;
+      if (then && then.visitors > 0) ghosts.appendChild(column(x, barWidth, then.visitors));
       var path = null;
       if (bar.visitors > 0) {
-        var radius = Math.min(barWidth >= 16 ? 6 : 4, barWidth / 2, barHeight);
-        var y = base - barHeight;
-        path = svg("path", { d: "M" + x + "," + base + "V" + (y + radius) + "Q" + x + "," + y + " " + (x + radius) + "," + y +
-          "H" + (x + barWidth - radius) + "Q" + (x + barWidth) + "," + y + " " + (x + barWidth) + "," + (y + radius) + "V" + base + "Z" });
+        path = column(x + (barWidth - currentWidth) / 2, currentWidth, bar.visitors);
         path.style.animationDelay = Math.round(index / bars.length * 250) + "ms";
         group.appendChild(path);
       }
@@ -297,6 +341,13 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
           ? "Week from " + dateLabel(bar.day, { day: "numeric", month: "short" })
           : index === bars.length - 1 ? "Today" : dateLabel(bar.day, { weekday: "long", day: "numeric", month: "short" });
         tip.replaceChildren(title, when);
+        if (then) {
+          var before = document.createElement("div");
+          before.textContent = rangeDays === 90
+            ? plural(then.visitors, "visitor") + " the week before"
+            : plural(then.visitors, "visitor") + " on " + dateLabel(then.day, { weekday: "short", day: "numeric", month: "short" });
+          tip.appendChild(before);
+        }
         tip.style.left = Math.min(Math.max(x + barWidth / 2, 80), width - 80) + "px";
         tip.hidden = false;
       });
@@ -343,6 +394,11 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
       history.replaceState(null, "", "?days=" + days);
       load();
     });
+  });
+  $("compare-switch").addEventListener("click", function () {
+    comparing = !comparing;
+    localStorage.setItem("compare", comparing ? "on" : "off");
+    if (current) render(current, false);
   });
   var resizeTimer;
   addEventListener("resize", function () {
