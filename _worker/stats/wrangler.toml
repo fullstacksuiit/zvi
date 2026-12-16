@@ -5,5 +5,5 @@ workers_dev = true
 
 # Fill these in from Cloudflare Access after you turn it on. They are not secrets.
 [vars]
-ACCESS_TEAM_DOMAIN = ""
-ACCESS_AUD = ""
+ACCESS_TEAM_DOMAIN = "odd-cloud-a76c.cloudflareaccess.com"
+ACCESS_AUD = "1dd87371b8ca173d52f18f40919b94a2daa97e5fee16afb28881e0825ae52c81"
