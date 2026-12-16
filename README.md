@@ -10,6 +10,7 @@ The site at https://zainventures.in. It shows two services: the daily Rourkela �
 - `_build/pages.py` — the script that writes those pages and `sitemap.xml`. GitHub Pages does not publish folders that start with `_`.
 - `_build/timetable.json` — the time at each stop and the fare for each pair of stops.
 - `logo.webp` — the logo on the page. `logo.png` and `logo-96.png` are for the favicon, the manifest and social previews.
+- `stats/` — sends you to the private visitor dashboard. The dashboard itself is a Cloudflare Worker in `_worker/stats/`.
 - `llms.txt` — the same facts in plain text, for AI assistants.
 - `site.webmanifest`, `sitemap.xml`, `robots.txt`, `CNAME` — site metadata.
 - `app.js` and `sw.js` — let visitors install the site as an app (see below).
