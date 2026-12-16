@@ -1,0 +1,117 @@
+// The private visitor dashboard. Cloudflare Access logs you in; the GoatCounter key never leaves this Worker.
+import { DASHBOARD } from "./dashboard.js";
+
+const GOATCOUNTER = "https://zvi.goatcounter.com/api/v0";
+const RANGES = [7, 30, 90];
+const DAY_MS = 86_400_000;
+
+export default {
+  async fetch(request, env) {
+    // Access already blocks strangers at Cloudflare's edge; checking its signed token here keeps the data safe if Access is ever switched off.
+    if (!(await hasAccess(request, env))) return new Response("Forbidden", { status: 403 });
+
+    const url = new URL(request.url);
+    if (url.pathname === "/") {
+      return new Response(DASHBOARD, { headers: { "Content-Type": "text/html; charset=utf-8", ...PRIVATE } });
+    }
+    if (url.pathname === "/api/summary") {
+      const days = RANGES.includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 7;
+      try {
+        return Response.json(await summary(days, env.GOATCOUNTER_KEY), { headers: PRIVATE });
+      } catch (error) {
+        console.error(error);
+        return Response.json({ error: "GoatCounter did not answer" }, { status: 502, headers: PRIVATE });
+      }
+    }
+    return new Response("Not found", { status: 404 });
+  },
+};
+
+const PRIVATE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
+
+async function summary(days, key) {
+  const end = nextHour(new Date());
+  const start = new Date(end - days * DAY_MS);
+  const previousStart = new Date(start - days * DAY_MS);
+  const range = { start: start.toISOString(), end: end.toISOString() };
+
+  const [current, previous, sources, systems, browsers, countries] = await Promise.all([
+    goatcounter(key, "/stats/total", range),
+    goatcounter(key, "/stats/total", { start: previousStart.toISOString(), end: start.toISOString() }),
+    goatcounter(key, "/stats/toprefs", { ...range, limit: 6 }),
+    goatcounter(key, "/stats/systems", { ...range, limit: 6 }),
+    goatcounter(key, "/stats/browsers", { ...range, limit: 6 }),
+    goatcounter(key, "/stats/locations", { ...range, limit: 6 }),
+  ]);
+
+  return {
+    days,
+    total: current.total ?? 0,
+    previous: previous.total ?? 0,
+    daily: (current.stats ?? []).map((stat) => ({ day: stat.day, visitors: stat.daily ?? 0 })),
+    sources: rows(sources, "Direct or unknown"),
+    systems: rows(systems, "Unknown"),
+    browsers: rows(browsers, "Unknown"),
+    countries: rows(countries, "Unknown"),
+  };
+}
+
+function rows(response, blankName) {
+  return (response.stats ?? []).map((stat) => ({ name: stat.name || blankName, visitors: stat.count ?? 0 }));
+}
+
+// GoatCounter allows 4 requests a second and the dashboard makes 6, so a refused request waits for the limit to reset and tries again.
+async function goatcounter(key, path, params, attempt = 1) {
+  const response = await fetch(`${GOATCOUNTER}${path}?${new URLSearchParams(params)}`, {
+    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+  });
+  if (response.status === 429 && attempt < 4) {
+    const waitSeconds = Number(response.headers.get("X-Rate-Limit-Reset")) || 1;
+    await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000 + 100));
+    return goatcounter(key, path, params, attempt + 1);
+  }
+  if (!response.ok) throw new Error(`GoatCounter ${path} answered ${response.status}: ${await response.text()}`);
+  return response.json();
+}
+
+function nextHour(date) {
+  const hour = new Date(date);
+  hour.setUTCMinutes(0, 0, 0);
+  return hour < date ? new Date(hour.getTime() + 3_600_000) : hour;
+}
+
+// Checks the token Cloudflare Access signs for each logged-in request: right signature, right application, not expired.
+export async function hasAccess(request, env) {
+  const token = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return false;
+
+  const [encodedHeader, encodedPayload, encodedSignature] = token.split(".");
+  if (!encodedSignature) return false;
+  try {
+    const header = JSON.parse(base64UrlText(encodedHeader));
+    const payload = JSON.parse(base64UrlText(encodedPayload));
+    const issuer = `https://${env.ACCESS_TEAM_DOMAIN}`;
+
+    const certs = await fetch(`${issuer}/cdn-cgi/access/certs`).then((response) => response.json());
+    const jwk = certs.keys?.find((candidate) => candidate.kid === header.kid);
+    if (!jwk || header.alg !== "RS256") return false;
+
+    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const signed = new TextEncoder().encode(`${encodedHeader}.${encodedPayload}`);
+    const validSignature = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, base64UrlBytes(encodedSignature), signed);
+
+    const audiences = [].concat(payload.aud);
+    return validSignature && payload.iss === issuer && audiences.includes(env.ACCESS_AUD) && payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function base64UrlBytes(text) {
+  const base64 = text.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(text.length / 4) * 4, "=");
+  return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+}
+
+function base64UrlText(text) {
+  return new TextDecoder().decode(base64UrlBytes(text));
+}

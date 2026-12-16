@@ -1,0 +1,9 @@
+name = "zvi-stats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Fill these in from Cloudflare Access after you turn it on. They are not secrets.
+[vars]
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
