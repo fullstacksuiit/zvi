@@ -35,26 +35,30 @@ async function summary(days, key) {
   const previousStart = new Date(start - days * DAY_MS);
   const range = { start: start.toISOString(), end: end.toISOString() };
 
-  const [current, previous, sources, systems, browsers, countries] = await Promise.all([
+  const [current, previous, sources, systems, countries, regions] = await Promise.all([
     goatcounter(key, "/stats/total", range),
     goatcounter(key, "/stats/total", { start: previousStart.toISOString(), end: start.toISOString() }),
     goatcounter(key, "/stats/toprefs", { ...range, limit: 6 }),
     goatcounter(key, "/stats/systems", { ...range, limit: 6 }),
-    goatcounter(key, "/stats/browsers", { ...range, limit: 6 }),
     goatcounter(key, "/stats/locations", { ...range, limit: 6 }),
+    // States inside India say more about a Rourkela–Patna bus than countries do; the list falls back to countries if this is empty.
+    goatcounter(key, "/stats/locations/IN", { ...range, limit: 6 }).catch(() => ({ stats: [] })),
   ]);
 
+  const states = rows(regions, "Unknown");
   return {
     days,
     total: current.total ?? 0,
     previous: previous.total ?? 0,
     daily: (current.stats ?? []).map((stat) => ({ day: stat.day, visitors: stat.daily ?? 0 })),
-    sources: rows(sources, "Direct or unknown"),
-    systems: rows(systems, "Unknown"),
-    browsers: rows(browsers, "Unknown"),
-    countries: rows(countries, "Unknown"),
+    sources: rows(sources, "Direct or an app"),
+    systems: rows(systems, "Unknown").map((row) => ({ ...row, name: DEVICE_NAMES[row.name] ?? row.name })),
+    places: states.length ? states : rows(countries, "Unknown"),
+    placesAre: states.length ? "states" : "countries",
   };
 }
+
+const DEVICE_NAMES = { iOS: "iPhone or iPad", macOS: "Mac", Windows: "Windows computer", Linux: "Linux computer" };
 
 function rows(response, blankName) {
   return (response.stats ?? []).map((stat) => ({ name: stat.name || blankName, visitors: stat.count ?? 0 }));

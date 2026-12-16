@@ -6,99 +6,122 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="https://zainventures.in/logo-96.png">
 <title>Visitors · Zain Ventures</title>
 <style>
   :root {
-    --page: #ffffff; --card: #f5f5f7; --ink: #1d1d1f; --grey: #6e6e73; --hair: #e3e3e8;
-    --bar: #1a7548; --up: #1a7548; --down: #b3261e;
-    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif;
+    --page: #ffffff; --ink: #1d1d1f; --grey: #6e6e73; --hair: #e8e8ed; --track: #f0f0f3;
+    --bar: #1a7548; --up: #1f6b45; --down: #b3261e; --chip: #f5f5f7;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
+    --ease: cubic-bezier(.28, .11, .32, 1);
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --page: #000000; --card: #1d1d1f; --ink: #f5f5f7; --grey: #a1a1a6; --hair: #333336; --bar: #3fb27f; --up: #3fb27f; --down: #ff6961; }
+    :root { --page: #000000; --ink: #f5f5f7; --grey: #98989d; --hair: #2c2c2e; --track: #1c1c1e; --bar: #3fb27f; --up: #3fb27f; --down: #ff6961; --chip: #1c1c1e; }
   }
   *, *::before, *::after { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.47 var(--font); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
-  h1, h2, p { margin: 0; }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
-  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
-  .eyebrow { font-size: 14px; color: var(--grey); }
-  h1 { font-size: 40px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
-  .range { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); }
-  .range button { min-width: 56px; min-height: 34px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 500 14px var(--font); cursor: pointer; }
-  .range button[aria-pressed="true"] { background: var(--page); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-  .card { margin-top: 16px; padding: 24px; border-radius: 24px; background: var(--card); }
-  .hero { margin-top: 28px; }
-  .hero b { display: block; font-size: 64px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
-  .hero p { margin-top: 10px; color: var(--grey); }
-  .delta { font-weight: 500; }
-  .delta.up { color: var(--up); } .delta.down { color: var(--down); }
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .tiles .card { margin-top: 16px; }
-  .tile span { display: block; font-size: 14px; color: var(--grey); }
-  .tile b { display: block; margin-top: 6px; font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
-  .tile small { display: block; font-size: 13px; color: var(--grey); }
-  h2 { font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
-  .chart { position: relative; margin-top: 16px; height: 220px; }
+  h1, h2, p, dl, dd { margin: 0; }
+  :focus-visible { outline: 3px solid var(--bar); outline-offset: 3px; border-radius: 8px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 72px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .range { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); }
+  .range button { min-width: 64px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 500 14px var(--font); cursor: pointer; transition: color .2s; }
+  .range button:hover { color: var(--ink); }
+  .range button[aria-pressed="true"] { background: var(--page); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+
+  .headline { margin-top: 40px; max-width: 15em; font-size: clamp(36px, 6.4vw, 64px); font-weight: 600; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+  .compare { margin-top: 14px; font-size: clamp(19px, 2.4vw, 24px); line-height: 1.3; letter-spacing: -.015em; color: var(--grey); }
+  .compare.up { color: var(--up); } .compare.down { color: var(--down); }
+
+  .chart { position: relative; height: 300px; margin-top: 48px; }
   .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .chart text { fill: var(--grey); font: 12px var(--font); font-variant-numeric: tabular-nums; }
+  .chart text.value { fill: var(--ink); font-size: 13px; font-weight: 600; }
+  .chart text.now { fill: var(--ink); font-weight: 600; }
   .grid { stroke: var(--hair); stroke-width: 1; shape-rendering: crispEdges; }
   .bars path { fill: var(--bar); transition: opacity .15s; }
-  .bars.hovering path { opacity: .35; } .bars.hovering path.on { opacity: 1; }
-  .tip { position: absolute; top: 0; padding: 8px 10px; border-radius: 10px; background: var(--page); box-shadow: 0 4px 16px rgba(0,0,0,.14); font-size: 13px; line-height: 1.35; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
-  .tip b { display: block; font-size: 15px; }
-  details { margin-top: 14px; font-size: 14px; color: var(--grey); }
-  summary { cursor: pointer; }
-  table { margin-top: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; color: var(--ink); }
-  td, th { padding: 4px 24px 4px 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--hair); }
-  .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .lists .card { margin-top: 16px; }
-  ol { list-style: none; margin: 14px 0 0; padding: 0; }
-  li { margin-top: 12px; }
-  li div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
-  li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  li span:last-child { font-variant-numeric: tabular-nums; color: var(--grey); }
-  .track { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--hair); }
-  .track i { display: block; height: 100%; border-radius: 2px; background: var(--bar); }
-  .empty { margin-top: 14px; font-size: 15px; color: var(--grey); }
-  .note { margin-top: 28px; font-size: 13px; color: var(--grey); }
-  .loading main { opacity: .4; transition: opacity .2s; }
-  @media (max-width: 640px) {
-    .lists { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .tiles { gap: 10px; }
-    .tiles .card { padding: 16px; border-radius: 20px; }
-    .tile b { font-size: 24px; }
-    .hero b { font-size: 56px; }
+  .bars.hovering path { opacity: .3; } .bars.hovering path.on { opacity: 1; }
+  .grow .bars path { transform-box: fill-box; transform-origin: bottom; animation: grow .7s var(--ease) both; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  @media (prefers-reduced-motion: reduce) { .grow .bars path { animation: none; } .track i { transition: none; } }
+  .tip { position: absolute; top: -8px; padding: 8px 12px; border-radius: 12px; background: var(--page); box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.06); font-size: 13px; line-height: 1.35; color: var(--grey); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+  .tip b { display: block; font-size: 17px; color: var(--ink); font-weight: 600; letter-spacing: -.02em; }
+  details { margin-top: 20px; font-size: 14px; color: var(--grey); }
+  summary { cursor: pointer; width: max-content; }
+  summary:hover { color: var(--ink); }
+  table { margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; color: var(--ink); }
+  td, th { padding: 6px 32px 6px 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--hair); }
+  th { color: var(--grey); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .facts div { padding: 22px 0 24px; }
+  .facts div + div { padding-left: 24px; border-left: 1px solid var(--hair); }
+  .facts dt { font-size: 15px; color: var(--grey); }
+  .facts dd { margin-top: 4px; font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+  .facts dd small { display: block; margin-top: 4px; font-size: 15px; font-weight: 400; letter-spacing: -.01em; color: var(--grey); }
+
+  .lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin-top: 56px; }
+  h2 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+  ol { list-style: none; margin: 18px 0 0; padding: 0; }
+  li + li { margin-top: 16px; }
+  .row { display: flex; align-items: baseline; gap: 12px; font-size: 15px; }
+  .row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .count { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .row .share { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--grey); }
+  .track { height: 3px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 2px; background: var(--bar); transform-origin: left; transition: transform .6s var(--ease); }
+  .empty { font-size: 15px; color: var(--grey); }
+  .note { margin-top: 64px; max-width: 40em; font-size: 13px; line-height: 1.5; color: var(--grey); }
+  main { transition: opacity .2s; }
+  .loading main { opacity: .35; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 20px 56px; }
+    .top { height: 64px; }
+    .brand span { display: none; }
+    .range button { min-width: 0; }
+    .headline { margin-top: 24px; }
+    .chart { height: 240px; margin-top: 36px; }
+    .facts div + div { padding-left: 14px; }
+    .facts dt, .facts dd small { font-size: 13px; }
+    .lists { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 44px; }
   }
 </style>
 </head>
-<body>
+<body class="loading">
 <div class="wrap">
-  <header>
-    <div><p class="eyebrow">zainventures.in · home page</p><h1>Visitors</h1></div>
+  <div class="top">
+    <div class="brand"><img src="https://zainventures.in/logo-96.png" alt="Zain Ventures"><span>Visitors</span></div>
     <div class="range" role="group" aria-label="Period">
       <button type="button" data-days="7">7 days</button><button type="button" data-days="30">30 days</button><button type="button" data-days="90">90 days</button>
     </div>
-  </header>
+  </div>
   <main>
-    <section class="card hero" aria-live="polite"><b id="total">–</b><p><span id="total-label"></span> <span id="delta" class="delta"></span></p></section>
-    <div class="tiles">
-      <section class="card tile"><span>Today</span><b id="today">–</b></section>
-      <section class="card tile"><span>Average</span><b id="average">–</b><small>a day</small></section>
-      <section class="card tile"><span>Best day</span><b id="best">–</b><small id="best-day"></small></section>
-    </div>
-    <section class="card">
-      <h2>Visitors per day</h2>
-      <div class="chart" id="chart"></div>
-      <details><summary>Show the numbers</summary><table><thead><tr><th>Day</th><th>Visitors</th></tr></thead><tbody id="table"></tbody></table></details>
-    </section>
+    <h1 class="headline" id="headline" aria-live="polite">Counting visitors…</h1>
+    <p class="compare" id="compare">&nbsp;</p>
+
+    <div class="chart" id="chart"></div>
+    <details><summary id="table-label">Show the numbers</summary><table><thead><tr><th id="table-period">Day</th><th>Visitors</th></tr></thead><tbody id="table"></tbody></table></details>
+
+    <dl class="facts">
+      <div><dt>Today</dt><dd><span id="today">–</span><small id="today-note">&nbsp;</small></dd></div>
+      <div><dt>Average</dt><dd><span id="average">–</span><small>a day</small></dd></div>
+      <div><dt>Best day</dt><dd><span id="best">–</span><small id="best-day">&nbsp;</small></dd></div>
+    </dl>
+
     <div class="lists">
-      <section class="card"><h2>Where they came from</h2><ol id="sources"></ol></section>
-      <section class="card"><h2>Devices</h2><ol id="systems"></ol></section>
-      <section class="card"><h2>Browsers</h2><ol id="browsers"></ol></section>
-      <section class="card"><h2>Countries</h2><ol id="countries"></ol></section>
+      <section><h2>Where they came from</h2><ol id="sources"></ol></section>
+      <section><h2 id="places-title">Where they are</h2><ol id="places"></ol></section>
+      <section><h2>What they used</h2><ol id="systems"></ol></section>
     </div>
-    <p class="note">A visitor is one person on one device within a few hours, counted without cookies. Data from GoatCounter.</p>
+
+    <p class="note">A visitor is one person on one device within a few hours. GoatCounter counts them without cookies. Ad blockers, like the one built into Brave, hide some visits, so the real number is a little higher.</p>
   </main>
 </div>
 <script>
@@ -106,16 +129,17 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
   var number = new Intl.NumberFormat("en-IN");
   var SVG = "http://www.w3.org/2000/svg";
   var current = null;
-  var days = Number(new URLSearchParams(location.search).get("days")) || 7;
+  var requested = Number(new URLSearchParams(location.search).get("days"));
+  var days = [7, 30, 90].indexOf(requested) >= 0 ? requested : 7;
 
   function $(id) { return document.getElementById(id); }
-  function dayLabel(day, withWeekday) {
-    var date = new Date(day + "T00:00:00");
-    return date.toLocaleDateString("en-IN", withWeekday ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short" });
-  }
-  function svg(tag, attributes) {
+  function parseDay(day) { return new Date(day + "T00:00:00"); }
+  function dateLabel(day, options) { return parseDay(day).toLocaleDateString("en-IN", options); }
+  function plural(count, word) { return number.format(count) + " " + word + (count === 1 ? "" : "s"); }
+  function svg(tag, attributes, text) {
     var node = document.createElementNS(SVG, tag);
     for (var name in attributes) node.setAttribute(name, attributes[name]);
+    if (text !== undefined) node.textContent = text;
     return node;
   }
 
@@ -126,51 +150,73 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     document.body.classList.add("loading");
     fetch("/api/summary?days=" + days)
       .then(function (response) { if (!response.ok) throw new Error(response.status); return response.json(); })
-      .then(function (data) { current = data; render(data); })
-      .catch(function () { $("total").textContent = "–"; $("total-label").textContent = "Could not load the numbers. Reload the page to try again."; })
+      .then(function (data) { current = data; render(data, true); })
+      .catch(function () {
+        $("headline").textContent = "The numbers did not load.";
+        $("compare").className = "compare";
+        $("compare").textContent = "GoatCounter did not answer. Reload the page to try again.";
+      })
       .finally(function () { document.body.classList.remove("loading"); });
   }
 
-  function render(data) {
-    $("total").textContent = number.format(data.total);
-    $("total-label").textContent = "unique visitors in the last " + data.days + " days";
-    var delta = $("delta");
-    delta.className = "delta";
-    if (data.previous > 0) {
-      var change = Math.round((data.total - data.previous) / data.previous * 100);
-      if (change === 0) {
-        delta.textContent = "· same as the " + data.days + " days before";
-      } else {
-        delta.textContent = (change > 0 ? "↑ " : "↓ ") + Math.abs(change) + "% on the " + data.days + " days before";
-        delta.classList.add(change > 0 ? "up" : "down");
-      }
+  function render(data, animate) {
+    var period = "the last " + data.days + " days";
+    var compare = $("compare");
+    compare.className = "compare";
+    if (data.total === 0) {
+      $("headline").textContent = "No visitors in " + period + " yet.";
+      compare.textContent = "Visits show here a minute or two after they happen.";
     } else {
-      delta.textContent = "· no visitors in the " + data.days + " days before";
+      $("headline").textContent = (data.total === 1 ? "1 person" : number.format(data.total) + " people") + " visited in " + period + ".";
+      if (data.previous === 0) {
+        compare.textContent = "Nobody visited in the " + data.days + " days before.";
+      } else {
+        var change = Math.round((data.total - data.previous) / data.previous * 100);
+        compare.textContent = change === 0 ? "The same as the " + data.days + " days before."
+          : Math.abs(change) + "% " + (change > 0 ? "more" : "fewer") + " than the " + data.days + " days before.";
+        if (change !== 0) compare.classList.add(change > 0 ? "up" : "down");
+      }
     }
 
     var daily = data.daily;
     var sum = daily.reduce(function (total, row) { return total + row.visitors; }, 0);
     var best = daily.reduce(function (top, row) { return row.visitors > top.visitors ? row : top; }, { visitors: 0 });
-    $("today").textContent = daily.length ? number.format(daily[daily.length - 1].visitors) : "0";
+    var today = daily.length ? daily[daily.length - 1] : { visitors: 0 };
+    var yesterday = daily.length > 1 ? daily[daily.length - 2].visitors : 0;
+    $("today").textContent = number.format(today.visitors);
+    $("today-note").textContent = plural(yesterday, "visitor") + " yesterday";
     $("average").textContent = number.format(Math.round(sum / data.days));
     $("best").textContent = number.format(best.visitors);
-    $("best-day").textContent = best.day ? dayLabel(best.day) : "";
+    $("best-day").textContent = best.day && best.visitors ? dateLabel(best.day, { weekday: "short", day: "numeric", month: "short" }) : "No visits yet";
 
+    var bars = data.days === 90 ? weeks(daily) : daily.map(function (row) { return { day: row.day, visitors: row.visitors }; });
+    $("table-label").textContent = data.days === 90 ? "Show the numbers by week" : "Show the numbers by day";
+    $("table-period").textContent = data.days === 90 ? "Week from" : "Day";
     var table = $("table");
     table.replaceChildren();
-    daily.slice().reverse().forEach(function (row) {
+    bars.slice().reverse().forEach(function (bar) {
       var tr = document.createElement("tr");
-      [dayLabel(row.day, true), number.format(row.visitors)].forEach(function (text) {
+      [dateLabel(bar.day, { weekday: "short", day: "numeric", month: "short" }), number.format(bar.visitors)].forEach(function (text) {
         var td = document.createElement("td"); td.textContent = text; tr.appendChild(td);
       });
       table.appendChild(tr);
     });
 
-    drawChart(daily);
-    drawList("sources", data.sources);
-    drawList("systems", data.systems);
-    drawList("browsers", data.browsers);
-    drawList("countries", data.countries);
+    drawChart(bars, data.days, animate);
+    drawList("sources", data.sources, data.total);
+    $("places-title").textContent = data.placesAre === "states" ? "Where they are in India" : "Where they are";
+    drawList("places", data.places, data.total);
+    drawList("systems", data.systems, data.total);
+  }
+
+  // 90 bars are too thin to read on a phone, so the 90-day view adds the days up into weeks.
+  function weeks(daily) {
+    var result = [];
+    for (var end = daily.length; end > 0; end -= 7) {
+      var slice = daily.slice(Math.max(0, end - 7), end);
+      result.unshift({ day: slice[0].day, visitors: slice.reduce(function (total, row) { return total + row.visitors; }, 0) });
+    }
+    return result;
   }
 
   function niceTop(max) {
@@ -181,100 +227,118 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     return nice * 2;
   }
 
-  function drawChart(daily) {
+  function xLabel(bars, index, rangeDays) {
+    var bar = bars[index], last = index === bars.length - 1;
+    if (rangeDays === 7) return last ? "Today" : dateLabel(bar.day, { weekday: "short" });
+    if (rangeDays === 30) return last ? "Today" : (bars.length - 1 - index) % 7 === 0 ? dateLabel(bar.day, { day: "numeric", month: "short" }) : "";
+    var previous = bars[index - 1];
+    return !previous || parseDay(previous.day).getMonth() !== parseDay(bar.day).getMonth() ? dateLabel(bar.day, { month: "short" }) : "";
+  }
+
+  function drawChart(bars, rangeDays, animate) {
     var box = $("chart");
     box.replaceChildren();
+    box.classList.toggle("grow", Boolean(animate));
     var width = box.clientWidth, height = box.clientHeight;
-    var left = 34, bottom = 24, top = 8;
-    var plotHeight = height - top - bottom, base = top + plotHeight;
-    var max = niceTop(Math.max.apply(null, daily.map(function (row) { return row.visitors; }).concat(0)));
-    var chart = svg("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-label": "Visitors per day. The table below has every number." });
+    var right = 36, bottom = 28, top = 22;
+    var plotWidth = width - right, plotHeight = height - top - bottom, base = top + plotHeight;
+    var max = niceTop(Math.max.apply(null, bars.map(function (bar) { return bar.visitors; }).concat(0)));
+    var chart = svg("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-label": "Visitors per " + (rangeDays === 90 ? "week" : "day") + ". The table below has every number." });
 
     [0, max / 2, max].forEach(function (tick) {
       var y = Math.round(base - tick / max * plotHeight) + .5;
-      chart.appendChild(svg("line", { class: "grid", x1: left, x2: width, y1: y, y2: y }));
-      var label = svg("text", { x: left - 8, y: y + 4, "text-anchor": "end" });
-      label.textContent = number.format(tick);
-      chart.appendChild(label);
+      chart.appendChild(svg("line", { class: "grid", x1: 0, x2: plotWidth, y1: y, y2: y }));
+      chart.appendChild(svg("text", { x: width, y: y + 4, "text-anchor": "end" }, number.format(tick)));
     });
 
-    var slot = (width - left) / Math.max(daily.length, 1);
-    var gap = slot >= 6 ? 2 : 1;
-    var barWidth = Math.max(1, Math.min(24, slot - gap));
-    var bars = svg("g", { class: "bars" });
-    chart.appendChild(bars);
+    var slot = plotWidth / Math.max(bars.length, 1);
+    var gap = slot >= 12 ? Math.min(slot * .3, 14) : slot >= 6 ? 2 : 1;
+    var barWidth = Math.max(1, Math.min(40, slot - gap));
+    var group = svg("g", { class: "bars" });
+    chart.appendChild(group);
     var tip = document.createElement("div");
     tip.className = "tip"; tip.hidden = true;
 
-    daily.forEach(function (row, index) {
-      var x = left + index * slot + (slot - barWidth) / 2;
-      var barHeight = row.visitors / max * plotHeight;
-      var bar = null;
-      if (row.visitors > 0) {
-        var radius = Math.min(4, barWidth / 2, barHeight);
+    // Label only today and the best bar, so the numbers that matter stand out.
+    var bestIndex = bars.reduce(function (topIndex, bar, index) { return bar.visitors > bars[topIndex].visitors ? index : topIndex; }, 0);
+    var labelled = [bars.length - 1];
+    if (bars.length - 1 - bestIndex > 1) labelled.push(bestIndex);
+
+    bars.forEach(function (bar, index) {
+      var x = index * slot + (slot - barWidth) / 2;
+      var barHeight = bar.visitors / max * plotHeight;
+      var path = null;
+      if (bar.visitors > 0) {
+        var radius = Math.min(barWidth >= 16 ? 6 : 4, barWidth / 2, barHeight);
         var y = base - barHeight;
-        bar = svg("path", { d: "M" + x + "," + base + "V" + (y + radius) + "Q" + x + "," + y + " " + (x + radius) + "," + y +
+        path = svg("path", { d: "M" + x + "," + base + "V" + (y + radius) + "Q" + x + "," + y + " " + (x + radius) + "," + y +
           "H" + (x + barWidth - radius) + "Q" + (x + barWidth) + "," + y + " " + (x + barWidth) + "," + (y + radius) + "V" + base + "Z" });
-        bars.appendChild(bar);
+        path.style.animationDelay = Math.round(index / bars.length * 250) + "ms";
+        group.appendChild(path);
       }
-      // The hover target is the whole column, so even a 2px bar is easy to point at.
-      var target = svg("rect", { x: left + index * slot, y: top, width: slot, height: plotHeight, fill: "transparent" });
+      if (labelled.indexOf(index) >= 0 && bar.visitors > 0 && barWidth >= 8) {
+        chart.appendChild(svg("text", { class: "value", x: x + barWidth / 2, y: base - barHeight - 8, "text-anchor": "middle" }, number.format(bar.visitors)));
+      }
+      var label = xLabel(bars, index, rangeDays);
+      if (label) {
+        var isLast = index === bars.length - 1;
+        var anchor = rangeDays === 7 || !isLast ? "middle" : "end";
+        chart.appendChild(svg("text", { class: isLast ? "now" : "", x: anchor === "end" ? x + barWidth : x + barWidth / 2, y: height - 6, "text-anchor": anchor }, label));
+      }
+
+      // The hover target is the whole column, so even a thin bar is easy to point at.
+      var target = svg("rect", { x: index * slot, y: 0, width: slot, height: base, fill: "transparent" });
       target.addEventListener("pointerenter", function () {
-        bars.classList.add("hovering");
-        if (bar) bar.classList.add("on");
-        tip.replaceChildren();
-        var count = document.createElement("b");
-        count.textContent = number.format(row.visitors) + (row.visitors === 1 ? " visitor" : " visitors");
-        tip.append(count, dayLabel(row.day, true));
-        tip.style.left = Math.min(Math.max(left + index * slot + slot / 2, 70), width - 70) + "px";
+        group.classList.add("hovering");
+        if (path) path.classList.add("on");
+        var title = document.createElement("b");
+        title.textContent = plural(bar.visitors, "visitor");
+        var when = rangeDays === 90
+          ? "Week from " + dateLabel(bar.day, { day: "numeric", month: "short" })
+          : index === bars.length - 1 ? "Today" : dateLabel(bar.day, { weekday: "long", day: "numeric", month: "short" });
+        tip.replaceChildren(title, when);
+        tip.style.left = Math.min(Math.max(x + barWidth / 2, 80), width - 80) + "px";
         tip.hidden = false;
       });
       target.addEventListener("pointerleave", function () {
-        bars.classList.remove("hovering");
-        if (bar) bar.classList.remove("on");
+        group.classList.remove("hovering");
+        if (path) path.classList.remove("on");
         tip.hidden = true;
       });
       chart.appendChild(target);
     });
 
-    [0, Math.floor((daily.length - 1) / 2), daily.length - 1].filter(function (index, position, list) {
-      return daily[index] && list.indexOf(index) === position;
-    }).forEach(function (index, position, list) {
-      var anchor = list.length > 1 && position === 0 ? "start" : position === list.length - 1 && list.length > 1 ? "end" : "middle";
-      var x = anchor === "start" ? left + index * slot : anchor === "end" ? left + (index + 1) * slot : left + index * slot + slot / 2;
-      var label = svg("text", { x: x, y: height - 4, "text-anchor": anchor });
-      label.textContent = dayLabel(daily[index].day);
-      chart.appendChild(label);
-    });
-
     box.append(chart, tip);
   }
 
-  function drawList(id, rows) {
+  function drawList(id, rows, total) {
     var list = $(id);
     list.replaceChildren();
     if (!rows.length) {
-      var empty = document.createElement("li"); empty.className = "empty"; empty.textContent = "No visitors yet";
+      var empty = document.createElement("li"); empty.className = "empty"; empty.textContent = "No visits yet";
       list.appendChild(empty);
       return;
     }
-    var top = rows[0].visitors || 1;
     rows.forEach(function (row) {
+      var share = total ? Math.min(100, Math.round(row.visitors / total * 100)) : 0;
       var item = document.createElement("li");
-      var line = document.createElement("div");
-      var name = document.createElement("span"); name.textContent = row.name; name.title = row.name;
-      var count = document.createElement("span"); count.textContent = number.format(row.visitors);
-      line.append(name, count);
+      var line = document.createElement("div"); line.className = "row";
+      var name = document.createElement("span"); name.className = "name"; name.textContent = row.name; name.title = row.name;
+      var count = document.createElement("span"); count.className = "count"; count.textContent = number.format(row.visitors);
+      var percent = document.createElement("span"); percent.className = "share"; percent.textContent = share + "%";
+      line.append(name, count, percent);
       var track = document.createElement("div"); track.className = "track";
-      var fill = document.createElement("i"); fill.style.width = Math.max(2, row.visitors / top * 100) + "%";
+      var fill = document.createElement("i"); fill.style.transform = "scaleX(0)";
       track.appendChild(fill);
       item.append(line, track);
       list.appendChild(item);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.transform = "scaleX(" + Math.max(.02, share / 100) + ")"; }); });
     });
   }
 
   document.querySelectorAll(".range button").forEach(function (button) {
     button.addEventListener("click", function () {
+      if (Number(button.dataset.days) === days) return;
       days = Number(button.dataset.days);
       history.replaceState(null, "", "?days=" + days);
       load();
@@ -283,7 +347,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
   var resizeTimer;
   addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (current) drawChart(current.daily); }, 150);
+    resizeTimer = setTimeout(function () { if (current) render(current, false); }, 150);
   });
   load();
 })();
