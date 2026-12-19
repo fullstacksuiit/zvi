@@ -499,10 +499,20 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     }
   }
 
+  // GoatCounter files places and devices by UTC day, which starts at 5:30 am in India, so before then today has none yet.
+  function beforeUtcDay() {
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    var get = function (type) { return parts.find(function (part) { return part.type === type; }).value; };
+    var today = get("year") + "-" + get("month") + "-" + get("day");
+    var onlyToday = picked ? picked.from === today && picked.to === today : days === 1;
+    return onlyToday && Number(get("hour")) * 60 + Number(get("minute")) < 330;
+  }
+
   function drawLists(data) {
-    drawList("sources", data.sources, data.total);
-    drawList("places", data.places, data.total);
-    drawList("systems", data.systems, data.total);
+    var waiting = beforeUtcDay() ? "Shows from 5:30 am. GoatCounter files places and devices by UTC day." : "No visits yet";
+    drawList("sources", data.sources, data.total, "No visits yet");
+    drawList("places", data.places, data.total, waiting);
+    drawList("systems", data.systems, data.total, waiting);
   }
 
   function icon(spec) {
@@ -511,11 +521,11 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     return mark;
   }
 
-  function drawList(id, rows, total) {
+  function drawList(id, rows, total, emptyText) {
     var list = $(id);
     list.replaceChildren();
     if (!rows.length) {
-      var empty = document.createElement("li"); empty.className = "empty"; empty.textContent = "No visits yet";
+      var empty = document.createElement("li"); empty.className = "empty"; empty.textContent = emptyText;
       list.appendChild(empty);
       return;
     }
