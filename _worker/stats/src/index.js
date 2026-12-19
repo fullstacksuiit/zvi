@@ -94,17 +94,31 @@ async function lists(key, start, end) {
   const [sources, systems, countries, regions] = await Promise.all([
     goatcounter(key, "/stats/toprefs", { ...range, limit: 6 }),
     goatcounter(key, "/stats/systems", { ...dayRange, limit: 6 }),
-    goatcounter(key, "/stats/locations", { ...dayRange, limit: 6 }),
-    // States inside India say more about a Rourkela–Patna bus than countries do; the list falls back to countries if this is empty.
-    goatcounter(key, "/stats/locations/IN", { ...dayRange, limit: 6 }).catch(() => ({ stats: [] })),
+    goatcounter(key, "/stats/locations", { ...dayRange, limit: 10 }),
+    // India has 36 states and union territories, so this asks for all of them.
+    goatcounter(key, "/stats/locations/IN", { ...dayRange, limit: 40 }).catch(() => ({ stats: [] })),
   ]);
-  const states = rows(regions, "Unknown");
   return {
     sources: rows(sources, "Direct or an app"),
     systems: rows(systems, "Unknown").map((row) => ({ ...row, name: DEVICE_NAMES[row.name] ?? row.name })),
-    places: states.length ? states : rows(countries, "Unknown"),
-    placesAre: states.length ? "states" : "countries",
+    places: places(countries, regions),
   };
+}
+
+// One list for both questions: Indian states by name, and other countries by name. Most Indian mobile addresses give no state.
+function places(countries, regions) {
+  const states = (regions.stats ?? []).filter((stat) => stat.name && stat.name !== "(unknown)");
+  const named = states.reduce((total, stat) => total + (stat.count ?? 0), 0);
+  const result = [];
+  for (const country of countries.stats ?? []) {
+    if (country.id !== "IN" || !states.length) {
+      result.push({ name: country.name || "Unknown", visitors: country.count ?? 0 });
+      continue;
+    }
+    for (const state of states) result.push({ name: state.name, visitors: state.count ?? 0 });
+    if (country.count > named) result.push({ name: "India, state unknown", visitors: country.count - named });
+  }
+  return result.sort((a, b) => b.visitors - a.visitors).slice(0, 6);
 }
 
 function validDays(from, to) {

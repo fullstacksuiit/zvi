@@ -152,7 +152,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     </div>
     <div class="lists" id="lists">
       <section><h3>Where they came from</h3><ol id="sources"></ol></section>
-      <section><h3 id="places-title">Where they are</h3><ol id="places"></ol></section>
+      <section><h3>Where they are</h3><ol id="places"></ol></section>
       <section><h3>What they used</h3><ol id="systems"></ol></section>
     </div>
 
@@ -482,7 +482,6 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
 
   function drawLists(data) {
     drawList("sources", data.sources, data.total);
-    $("places-title").textContent = data.placesAre === "states" ? "Where they are in India" : "Where they are";
     drawList("places", data.places, data.total);
     drawList("systems", data.systems, data.total);
   }
