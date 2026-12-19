@@ -2,9 +2,11 @@
 import { DASHBOARD } from "./dashboard.js";
 
 const GOATCOUNTER = "https://zvi.goatcounter.com/api/v0";
-const RANGES = [7, 30, 90];
+const RANGES = [1, 7, 30, 90];
+const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 const IST_OFFSET_MS = 330 * 60_000;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export default {
   async fetch(request, env) {
@@ -17,12 +19,12 @@ export default {
     }
     if (url.pathname === "/api/summary") {
       const days = RANGES.includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 7;
-      try {
-        return Response.json(await summary(days, env.GOATCOUNTER_KEY), { headers: PRIVATE });
-      } catch (error) {
-        console.error(error);
-        return Response.json({ error: "GoatCounter did not answer" }, { status: 502, headers: PRIVATE });
-      }
+      return answer(() => summary(days, env.GOATCOUNTER_KEY));
+    }
+    if (url.pathname === "/api/lists") {
+      const from = url.searchParams.get("from"), to = url.searchParams.get("to");
+      if (!validDays(from, to)) return Response.json({ error: "Give from and to as days, at most a year ago" }, { status: 400, headers: PRIVATE });
+      return answer(() => listsForDays(from, to, env.GOATCOUNTER_KEY));
     }
     return new Response("Not found", { status: 404 });
   },
@@ -30,37 +32,81 @@ export default {
 
 const PRIVATE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
 
+async function answer(work) {
+  try {
+    return Response.json(await work(), { headers: PRIVATE });
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: "GoatCounter did not answer" }, { status: 502, headers: PRIVATE });
+  }
+}
+
 async function summary(days, key) {
   // Periods start at midnight in India, so each bar is one whole calendar day and the two periods line up day by day.
   const now = new Date();
-  const firstMidnight = istMidnight(now).getTime() - (days - 1) * DAY_MS;
+  const today = istDay(now);
+  const firstDay = addDays(today, -(days - 1));
+  const start = istStart(firstDay);
   const end = nextHour(now);
-  const start = nextHour(new Date(firstMidnight));
-  const previousStart = nextHour(new Date(firstMidnight - days * DAY_MS));
   const range = { start: start.toISOString(), end: end.toISOString() };
+  // Today is still going on, so it compares with yesterday up to the same hour, not with the whole of yesterday.
+  const previousRange = days === 1
+    ? { start: new Date(start - DAY_MS).toISOString(), end: new Date(end - DAY_MS).toISOString() }
+    : { start: istStart(addDays(firstDay, -days)).toISOString(), end: range.start };
 
-  const [current, previous, sources, systems, countries, regions] = await Promise.all([
+  const [current, previous, breakdown] = await Promise.all([
     goatcounter(key, "/stats/total", range),
-    goatcounter(key, "/stats/total", { start: previousStart.toISOString(), end: start.toISOString() }),
-    goatcounter(key, "/stats/toprefs", { ...range, limit: 6 }),
-    goatcounter(key, "/stats/systems", { ...range, limit: 6 }),
-    goatcounter(key, "/stats/locations", { ...range, limit: 6 }),
-    // States inside India say more about a Rourkela–Patna bus than countries do; the list falls back to countries if this is empty.
-    goatcounter(key, "/stats/locations/IN", { ...range, limit: 6 }).catch(() => ({ stats: [] })),
+    goatcounter(key, "/stats/total", previousRange),
+    lists(key, start, end),
   ]);
 
-  const states = rows(regions, "Unknown");
   return {
     days,
     total: current.total ?? 0,
     previous: previous.total ?? 0,
     daily: lastDays(current, days),
     previousDaily: lastDays(previous, days),
+    hourly: days === 1 ? lastHours(current) : undefined,
+    previousHourly: days === 1 ? lastHours(previous) : undefined,
+    ...breakdown,
+  };
+}
+
+async function listsForDays(from, to, key) {
+  const now = new Date();
+  const start = istStart(from);
+  const end = to === istDay(now) ? nextHour(now) : istStart(addDays(to, 1));
+  const [total, breakdown] = await Promise.all([
+    goatcounter(key, "/stats/total", { start: start.toISOString(), end: end.toISOString() }),
+    lists(key, start, end),
+  ]);
+  return { from, to, total: total.total ?? 0, ...breakdown };
+}
+
+async function lists(key, start, end) {
+  const range = { start: start.toISOString(), end: end.toISOString() };
+  // GoatCounter keeps devices and places by day, and a range that ends at midnight would pull in the next day; ending an hour earlier keeps the same days.
+  const dayRange = { start: range.start, end: new Date(Math.max(start, end - HOUR_MS)).toISOString() };
+  const [sources, systems, countries, regions] = await Promise.all([
+    goatcounter(key, "/stats/toprefs", { ...range, limit: 6 }),
+    goatcounter(key, "/stats/systems", { ...dayRange, limit: 6 }),
+    goatcounter(key, "/stats/locations", { ...dayRange, limit: 6 }),
+    // States inside India say more about a Rourkela–Patna bus than countries do; the list falls back to countries if this is empty.
+    goatcounter(key, "/stats/locations/IN", { ...dayRange, limit: 6 }).catch(() => ({ stats: [] })),
+  ]);
+  const states = rows(regions, "Unknown");
+  return {
     sources: rows(sources, "Direct or an app"),
     systems: rows(systems, "Unknown").map((row) => ({ ...row, name: DEVICE_NAMES[row.name] ?? row.name })),
     places: states.length ? states : rows(countries, "Unknown"),
     placesAre: states.length ? "states" : "countries",
   };
+}
+
+function validDays(from, to) {
+  if (!DAY_PATTERN.test(from ?? "") || !DAY_PATTERN.test(to ?? "")) return false;
+  const today = istDay(new Date());
+  return addDays(from, 0) === from && addDays(to, 0) === to && from <= to && to <= today && from >= addDays(today, -366);
 }
 
 const DEVICE_NAMES = { iOS: "iPhone or iPad", macOS: "Mac", Windows: "Windows computer", Linux: "Linux computer" };
@@ -70,17 +116,27 @@ function lastDays(response, days) {
   return (response.stats ?? []).slice(-days).map((stat) => ({ day: stat.day, visitors: stat.daily ?? 0 }));
 }
 
-function istMidnight(date) {
-  const ist = new Date(date.getTime() + IST_OFFSET_MS);
-  ist.setUTCHours(0, 0, 0, 0);
-  return new Date(ist.getTime() - IST_OFFSET_MS);
+function lastHours(response) {
+  return response.stats?.at(-1)?.hourly ?? [];
+}
+
+function istDay(date) {
+  return new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function addDays(day, count) {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + count * DAY_MS).toISOString().slice(0, 10);
+}
+
+function istStart(day) {
+  return nextHour(new Date(Date.parse(`${day}T00:00:00Z`) - IST_OFFSET_MS));
 }
 
 function rows(response, blankName) {
   return (response.stats ?? []).map((stat) => ({ name: stat.name || blankName, visitors: stat.count ?? 0 }));
 }
 
-// GoatCounter allows 4 requests a second and the dashboard makes 6, so a refused request waits for the limit to reset and tries again.
+// GoatCounter allows 4 requests a second and the dashboard makes up to 6 at once, so a refused request waits for the limit to reset and tries again.
 async function goatcounter(key, path, params, attempt = 1) {
   const response = await fetch(`${GOATCOUNTER}${path}?${new URLSearchParams(params)}`, {
     headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
@@ -97,7 +153,7 @@ async function goatcounter(key, path, params, attempt = 1) {
 function nextHour(date) {
   const hour = new Date(date);
   hour.setUTCMinutes(0, 0, 0);
-  return hour < date ? new Date(hour.getTime() + 3_600_000) : hour;
+  return hour < date ? new Date(hour.getTime() + HOUR_MS) : hour;
 }
 
 // Checks the token Cloudflare Access signs for each logged-in request: right signature, right application, not expired.
