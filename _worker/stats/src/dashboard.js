@@ -211,7 +211,9 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     compare.className = "compare";
     if (data.total === 0) {
       $("headline").textContent = isToday ? "No visitors today yet." : "No visitors " + period + " yet.";
-      compare.textContent = "Visits show here a minute or two after they happen.";
+      compare.textContent = isToday && data.previous > 0 ? "By this time yesterday, " + people(data.previous) + " had visited."
+        : isToday && data.previousWhole > 0 ? "Yesterday had " + plural(data.previousWhole, "visitor") + " in all."
+        : "Visits show here a minute or two after they happen.";
     } else {
       $("headline").textContent = people(data.total) + " visited " + period + ".";
       if (data.previous === 0) {
@@ -228,7 +230,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
     if (isToday) {
       var now = currentHour();
       bars = (data.hourly || []).map(function (visitors, hour) { return { hour: hour, visitors: hour <= now ? visitors : 0 }; });
-      previousBars = (data.previousHourly || []).map(function (visitors, hour) { return { hour: hour, visitors: hour <= now ? visitors : 0 }; });
+      previousBars = (data.previousHourly || []).map(function (visitors, hour) { return { hour: hour, visitors: visitors }; });
     } else {
       bars = data.days === 90 ? weeks(data.daily) : data.daily;
       previousBars = data.days === 90 ? weeks(data.previousDaily) : data.previousDaily;
@@ -254,7 +256,7 @@ export const DASHBOARD = String.raw`<!DOCTYPE html>
       facts = [
         ["This hour", bars[now] ? bars[now].visitors : 0, hourSpan(now)],
         ["Busiest hour", best.visitors, best.visitors ? hourSpan(best.hour) : "No visits yet"],
-        ["Yesterday", data.previous, "by this time"],
+        ["Yesterday", data.previous, "by this time, " + number.format(data.previousWhole) + " in all"],
       ];
     } else {
       var daily = data.daily;

@@ -49,9 +49,9 @@ async function summary(days, key) {
   const start = istStart(firstDay);
   const end = nextHour(now);
   const range = { start: start.toISOString(), end: end.toISOString() };
-  // Today is still going on, so it compares with yesterday up to the same hour, not with the whole of yesterday.
+  // Today takes the whole of yesterday, so the chart can show yesterday's hours that are still to come today.
   const previousRange = days === 1
-    ? { start: new Date(start - DAY_MS).toISOString(), end: new Date(end - DAY_MS).toISOString() }
+    ? { start: new Date(start - DAY_MS).toISOString(), end: range.start }
     : { start: istStart(addDays(firstDay, -days)).toISOString(), end: range.start };
 
   const [current, previous, breakdown] = await Promise.all([
@@ -60,14 +60,17 @@ async function summary(days, key) {
     lists(key, start, end),
   ]);
 
+  const previousHourly = days === 1 ? lastHours(previous) : undefined;
   return {
     days,
     total: current.total ?? 0,
-    previous: previous.total ?? 0,
+    // Today is still going on, so it compares with yesterday up to the same hour, not with the whole of yesterday.
+    previous: days === 1 ? sum(previousHourly.slice(0, istHour(now) + 1)) : previous.total ?? 0,
+    previousWhole: previous.total ?? 0,
     daily: lastDays(current, days),
     previousDaily: lastDays(previous, days),
     hourly: days === 1 ? lastHours(current) : undefined,
-    previousHourly: days === 1 ? lastHours(previous) : undefined,
+    previousHourly,
     ...breakdown,
   };
 }
@@ -118,6 +121,14 @@ function lastDays(response, days) {
 
 function lastHours(response) {
   return response.stats?.at(-1)?.hourly ?? [];
+}
+
+function istHour(date) {
+  return new Date(date.getTime() + IST_OFFSET_MS).getUTCHours();
+}
+
+function sum(numbers) {
+  return numbers.reduce((total, value) => total + value, 0);
 }
 
 function istDay(date) {
