@@ -60,16 +60,17 @@ async function summary(days, key) {
     lists(key, start, end),
   ]);
 
-  const previousHourly = days === 1 ? lastHours(previous) : undefined;
+  const previousFirstDay = addDays(firstDay, -days);
+  const previousHourly = days === 1 ? hoursOn(previous, previousFirstDay) : undefined;
   return {
     days,
     total: current.total ?? 0,
     // Today is still going on, so it compares with yesterday up to the same hour, not with the whole of yesterday.
     previous: days === 1 ? sum(previousHourly.slice(0, istHour(now) + 1)) : previous.total ?? 0,
     previousWhole: previous.total ?? 0,
-    daily: lastDays(current, days),
-    previousDaily: lastDays(previous, days),
-    hourly: days === 1 ? lastHours(current) : undefined,
+    daily: pickDays(current, firstDay, days),
+    previousDaily: pickDays(previous, previousFirstDay, days),
+    hourly: days === 1 ? hoursOn(current, today) : undefined,
     previousHourly,
     ...breakdown,
   };
@@ -114,13 +115,17 @@ function validDays(from, to) {
 
 const DEVICE_NAMES = { iOS: "iPhone or iPad", macOS: "Mac", Windows: "Windows computer", Linux: "Linux computer" };
 
-// GoatCounter takes whole hours and India is 5½ hours ahead of UTC, so a range can spill 30 minutes into the day before; keep only the days asked for.
-function lastDays(response, days) {
-  return (response.stats ?? []).slice(-days).map((stat) => ({ day: stat.day, visitors: stat.daily ?? 0 }));
+// GoatCounter takes whole hours and India is 5½ hours ahead of UTC, so a range spills 30 minutes into the next day; pick the days asked for by date, not by position.
+function pickDays(response, firstDay, days) {
+  const byDay = new Map((response.stats ?? []).map((stat) => [stat.day, stat.daily ?? 0]));
+  return Array.from({ length: days }, (_, index) => {
+    const day = addDays(firstDay, index);
+    return { day, visitors: byDay.get(day) ?? 0 };
+  });
 }
 
-function lastHours(response) {
-  return response.stats?.at(-1)?.hourly ?? [];
+function hoursOn(response, day) {
+  return response.stats?.find((stat) => stat.day === day)?.hourly ?? [];
 }
 
 function istHour(date) {
