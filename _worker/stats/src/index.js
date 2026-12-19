@@ -91,35 +91,45 @@ async function lists(key, start, end) {
   const range = { start: start.toISOString(), end: end.toISOString() };
   // GoatCounter keeps devices and places by day, and a range that ends at midnight would pull in the next day; ending an hour earlier keeps the same days.
   const dayRange = { start: range.start, end: new Date(Math.max(start, end - HOUR_MS)).toISOString() };
-  const [sources, systems, countries, regions] = await Promise.all([
+  const [sources, systems, placeRows] = await Promise.all([
     // More than 6, because names like "ig" and "instagram.com" join into one row below.
     goatcounter(key, "/stats/toprefs", { ...range, limit: 12 }),
     goatcounter(key, "/stats/systems", { ...dayRange, limit: 6 }),
-    goatcounter(key, "/stats/locations", { ...dayRange, limit: 10 }),
-    // India has 36 states and union territories, so this asks for all of them.
-    goatcounter(key, "/stats/locations/IN", { ...dayRange, limit: 40 }).catch(() => ({ stats: [] })),
+    places(key, dayRange),
   ]);
   return {
     sources: joinSame(rows(sources, "").map((row) => ({ ...row, ...source(row.name) }))).slice(0, 6),
     systems: rows(systems, "Unknown").map((row) => ({ ...row, ...device(row.name) })),
-    places: places(countries, regions),
+    places: placeRows,
   };
 }
 
-// One list for both questions: Indian states by name, and other countries by name. Most Indian mobile addresses give no state.
-function places(countries, regions) {
-  const states = (regions.stats ?? []).filter((stat) => stat.name && stat.name !== "(unknown)");
-  const named = states.reduce((total, stat) => total + (stat.count ?? 0), 0);
+// One list for both questions: regions by name where GoatCounter has them, countries by name where it does not.
+// GoatCounter only keeps regions for the countries listed in its settings, and many mobile addresses give no region.
+async function places(key, dayRange) {
+  const countries = (await goatcounter(key, "/stats/locations", { ...dayRange, limit: 10 })).stats ?? [];
+  // Each country needs its own request, so only the top 3 get split into regions; that keeps the dashboard inside GoatCounter's 4 requests a second.
+  const split = countries.filter((country) => /^[A-Z]{2}$/.test(country.id ?? "")).slice(0, 3);
+  const regionLists = await Promise.all(split.map((country) =>
+    // 40 covers every state and union territory of India, the country with the most regions here.
+    goatcounter(key, `/stats/locations/${country.id}`, { ...dayRange, limit: 40 }).catch(() => ({ stats: [] }))));
+  const regionsOf = new Map(split.map((country, index) => [country.id, regionLists[index].stats ?? []]));
+
   const result = [];
-  for (const country of countries.stats ?? []) {
-    if (country.id !== "IN" || !states.length) {
-      result.push({ name: country.name || "Unknown", visitors: country.count ?? 0 });
+  for (const country of countries) {
+    const regions = (regionsOf.get(country.id) ?? []).filter((region) => region.name && region.name !== "(unknown)");
+    const countryName = country.name || "Unknown";
+    if (!regions.length) {
+      result.push({ name: countryName, visitors: country.count ?? 0 });
       continue;
     }
-    for (const state of states) result.push({ name: state.name, visitors: state.count ?? 0 });
-    if (country.count > named) result.push({ name: "India, state unknown", visitors: country.count - named });
+    // Indian states stand alone, because India is where the customers are; other regions carry their country's name.
+    const isIndia = country.id === "IN";
+    for (const region of regions) result.push({ name: isIndia ? region.name : `${region.name}, ${countryName}`, visitors: region.count ?? 0 });
+    const named = regions.reduce((total, region) => total + (region.count ?? 0), 0);
+    if (country.count > named) result.push({ name: `${countryName}, ${isIndia ? "state" : "region"} unknown`, visitors: country.count - named });
   }
-  return result.sort((a, b) => b.visitors - a.visitors).slice(0, 6);
+  return result.sort((first, second) => second.visitors - first.visitors).slice(0, 6);
 }
 
 function validDays(from, to) {
@@ -207,7 +217,7 @@ function rows(response, blankName) {
   return (response.stats ?? []).map((stat) => ({ name: stat.name || blankName, visitors: stat.count ?? 0 }));
 }
 
-// GoatCounter allows 4 requests a second and the dashboard makes up to 6 at once, so a refused request waits for the limit to reset and tries again.
+// GoatCounter allows 4 requests a second and the dashboard makes up to 9, so a refused request waits for the limit to reset and tries again.
 async function goatcounter(key, path, params, attempt = 1) {
   const response = await fetch(`${GOATCOUNTER}${path}?${new URLSearchParams(params)}`, {
     headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
