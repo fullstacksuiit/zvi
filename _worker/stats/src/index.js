@@ -92,15 +92,16 @@ async function lists(key, start, end) {
   // GoatCounter keeps devices and places by day, and a range that ends at midnight would pull in the next day; ending an hour earlier keeps the same days.
   const dayRange = { start: range.start, end: new Date(Math.max(start, end - HOUR_MS)).toISOString() };
   const [sources, systems, countries, regions] = await Promise.all([
-    goatcounter(key, "/stats/toprefs", { ...range, limit: 6 }),
+    // More than 6, because names like "ig" and "instagram.com" join into one row below.
+    goatcounter(key, "/stats/toprefs", { ...range, limit: 12 }),
     goatcounter(key, "/stats/systems", { ...dayRange, limit: 6 }),
     goatcounter(key, "/stats/locations", { ...dayRange, limit: 10 }),
     // India has 36 states and union territories, so this asks for all of them.
     goatcounter(key, "/stats/locations/IN", { ...dayRange, limit: 40 }).catch(() => ({ stats: [] })),
   ]);
   return {
-    sources: rows(sources, "Direct or an app"),
-    systems: rows(systems, "Unknown").map((row) => ({ ...row, name: DEVICE_NAMES[row.name] ?? row.name })),
+    sources: joinSame(rows(sources, "").map((row) => ({ ...row, ...source(row.name) }))).slice(0, 6),
+    systems: rows(systems, "Unknown").map((row) => ({ ...row, ...device(row.name) })),
     places: places(countries, regions),
   };
 }
@@ -127,7 +128,47 @@ function validDays(from, to) {
   return addDays(from, 0) === from && addDays(to, 0) === to && from <= to && to <= today && from >= addDays(today, -366);
 }
 
-const DEVICE_NAMES = { iOS: "iPhone or iPad", macOS: "Mac", Windows: "Windows computer", Linux: "Linux computer" };
+const DEVICES = {
+  Android: { name: "Android", icon: "android" },
+  iOS: { name: "iPhone or iPad", icon: "apple" },
+  macOS: { name: "Mac", icon: "apple" },
+  Windows: { name: "Windows computer", icon: "computer" },
+  Linux: { name: "Linux computer", icon: "computer" },
+  "Chrome OS": { name: "Chromebook", icon: "computer" },
+};
+
+function device(name) {
+  return DEVICES[name] ?? { name, icon: null };
+}
+
+// Instagram adds ?utm_source=ig to shared links, apps send their package name, and websites send their address; each becomes one plain name.
+const SOURCES = [
+  [/^(ig|instagram)$|instagram\.com|com\.instagram\./, "Instagram", "instagram"],
+  [/^(fb|facebook)$|facebook\.com|^fb\.(com|me)|com\.facebook\./, "Facebook", "facebook"],
+  [/^(wa|whatsapp)$|whatsapp\.com|^wa\.me|com\.whatsapp/, "WhatsApp", "whatsapp"],
+  [/^(yt|youtube)$|youtube\.com|^youtu\.be|com\.google\.android\.youtube/, "YouTube", "youtube"],
+  [/^(x|twitter)$|^(www\.)?(x|twitter)\.com|^t\.co\b/, "X", "x"],
+  [/^telegram|^t\.me\b|org\.telegram\./, "Telegram", "telegram"],
+  [/^google$|^(www\.)?google\.|googlequicksearchbox/, "Google", "google"],
+  [/^email$|mail\.google\.com|com\.google\.android\.gm|mail\.yahoo\.com/, "Email", "email"],
+];
+
+function source(raw) {
+  if (!raw) return { name: "Direct or an app", icon: "direct" };
+  const text = raw.toLowerCase().replace(/^(https?:\/\/|android-app:\/\/)/, "");
+  const match = SOURCES.find(([pattern]) => pattern.test(text));
+  return match ? { name: match[1], icon: match[2] } : { name: raw, icon: "web" };
+}
+
+function joinSame(list) {
+  const byName = new Map();
+  for (const row of list) {
+    const seen = byName.get(row.name);
+    if (seen) seen.visitors += row.visitors;
+    else byName.set(row.name, { ...row });
+  }
+  return [...byName.values()].sort((a, b) => b.visitors - a.visitors);
+}
 
 // GoatCounter takes whole hours and India is 5½ hours ahead of UTC, so a range spills 30 minutes into the next day; pick the days asked for by date, not by position.
 function pickDays(response, firstDay, days) {
