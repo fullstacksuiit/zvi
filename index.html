@@ -346,8 +346,9 @@
   /* Cinzel for the name and Cormorant for the motto. The font link asks only for the letters used here, so the download stays tiny. */
   .hero .word { font: 500 clamp(76px, 20vw, 196px)/1 "Cinzel", "Trajan Pro", Didot, Georgia, serif; letter-spacing: .14em; margin-right: -.14em; text-transform: uppercase; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
   .hero .motto { margin-top: 14px; font: italic 500 clamp(24px, 4.4vw, 40px)/1.2 "Cormorant Garamond", Didot, Georgia, serif; letter-spacing: .01em; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 16px rgba(0, 0, 0, .4); }
-  /* On a phone the quick-action bar covers the bottom 72px, so the hero ends above it. */
-  @media (max-width: 759px) { .hero { min-height: calc(100svh - 52px - 72px); } }
+  /* On a phone the hero's height follows the photo's width, not the screen's height: a screen-tall hero crops the photo to mostly sky,
+     and in some phone browsers it pushes the buses below the first screen. The text sits in the sky above the buses. */
+  @media (max-width: 759px) { .hero { min-height: 128vw; padding: 32px 0 46vw; } }
   /* A soft bounce under the hero says there is more below, and the link takes you to the search. */
   .cue { position: absolute; left: 50%; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 12px; margin-left: -70px; width: 140px; color: rgba(255, 255, 255, .9); font-size: 14px; font-weight: 500; text-shadow: 0 1px 10px rgba(0, 0, 0, .4); }
   .cue svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s var(--ease) infinite 1.6s; }
