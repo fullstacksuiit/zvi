@@ -1,6 +1,6 @@
 # Zain Ventures India
 
-> Zain Ventures India runs a daily AC bus between Rourkela (Odisha) and Patna (Bihar), and hires out buses and cars. Based in Rourkela. People also call the bus "Zain bus": it has the name ZAIN on its side.
+> Zain Ventures India runs a daily AC sleeper and seater bus between Rourkela (Odisha) and Patna (Bihar), and hires out buses and cars. Based in Rourkela. People also call the bus "Zain bus": it has the name ZAIN on its side.
 
 ## Services
 
@@ -11,13 +11,14 @@
 - Trip time: 13 hours 15 minutes.
 - Stops, in order from Rourkela: Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji (Gaya), Jehanabad, Patna.
 - States on the route: Odisha, Jharkhand, Bihar.
-- Fare: ₹1000 per seat for the full trip. Shorter trips cost less.
+- Fares for the full trip, Rourkela to Patna or Patna to Rourkela: seat ₹1000, single sleeper ₹1300, double sleeper ₹1200 for each berth. Shorter trips cost less.
 - Times at each stop, Rourkela to Patna: Rourkela 5:30 PM, Birmitrapur 6:25 PM, Simdega 7:40 PM, Gumla 9:30 PM, Lohardaga 10:55 PM, Chatra 1:30 AM, Gayaji 3:35 AM, Jehanabad 5:05 AM, Patna 6:45 AM.
 - Times at each stop, Patna to Rourkela: Patna 4:50 PM, Jehanabad 6:15 PM, Gayaji 7:40 PM, Chatra 10:00 PM, Lohardaga 12:35 AM, Gumla 2:00 AM, Simdega 3:50 AM, Birmitrapur 5:05 AM, Rourkela 6:05 AM.
-- Fares from Rourkela: Gumla ₹350, Lohardaga ₹450, Chatra ₹550, Gayaji ₹700, Jehanabad ₹800, Patna ₹1000.
-- Fares to Patna: from Simdega ₹800, Gumla ₹700, Lohardaga ₹590, Chatra ₹400, Gayaji ₹240, Jehanabad ₹130.
-- Fares from Patna: Jehanabad ₹110, Gayaji ₹210, Chatra ₹390, Lohardaga ₹580, Gumla ₹690, Simdega ₹830, Birmitrapur ₹920, Rourkela ₹1000.
-- AC bus with 2+2 pushback seats.
+- Seat fares from Rourkela: Gumla ₹350, Lohardaga ₹450, Chatra ₹550, Gayaji ₹700, Jehanabad ₹800, Patna ₹1000.
+- Seat fares to Patna: from Simdega ₹800, Gumla ₹700, Lohardaga ₹590, Chatra ₹400, Gayaji ₹240, Jehanabad ₹130.
+- Seat fares from Patna: Jehanabad ₹110, Gayaji ₹210, Chatra ₹390, Lohardaga ₹580, Gumla ₹690, Simdega ₹830, Birmitrapur ₹920, Rourkela ₹1000.
+- The bus: AC sleeper and seater, 46 places. Lower deck: 24 seats, 5 single sleepers and a washroom. Upper deck: 17 sleepers, 5 single and 12 double (two berths side by side).
+- On board: AC, washroom, charging point, reading light, blanket, water bottle, CCTV. There is no WiFi, no entertainment screen and no snacks.
 - Pay online by UPI or card. The e-ticket is instant.
 - Times and fares can change. The booking page shows the current ones for each date.
 - Book online: https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/
@@ -49,11 +50,12 @@
 ## Train or bus
 - The main train between Rourkela and Patna is the South Bihar Express. 13287 leaves Rourkela at about 3:20 PM and reaches Patna at about 6:43 AM the next day (about 15h 20m). 13288 leaves Patna at about 8:10 PM and reaches Rourkela at about 10:52 AM the next day (about 14h 40m). Times are from public timetables; check NTES or IRCTC.
 - Its tickets are often waitlisted, and its general coaches are crowded, most of all before Chhath Puja, Diwali and Holi.
-- The Zain AC bus is a confirmed-seat alternative. It reaches Patna at 6:45 AM, about the same time as the train, and takes 13h 15m. Patna to Rourkela, it arrives at 6:05 AM, about 5 hours before the train.
+- The Zain AC sleeper bus is a confirmed-seat and confirmed-berth alternative, with 22 sleeper berths and a washroom. It reaches Patna at 6:45 AM, about the same time as the train, and takes 13h 15m. Patna to Rourkela, it arrives at 6:05 AM, about 5 hours before the train.
 - The South Bihar Express goes via Chakradharpur, Asansol and Jhajha. It does not stop at Simdega, Gumla, Lohardaga, Chatra, Gaya or Jehanabad. The Zain bus stops at all of them.
 
 ## Common questions
 - How do I book a bus ticket to Patna? Book online on the booking page, or on WhatsApp with the automated booking assistant at +1 681 239 3370. To talk to a person, call or WhatsApp +91 93370 00323.
+- Is there a sleeper or a washroom on the bus? Yes. The bus has 22 sleeper berths and 24 seats, and a washroom on the lower deck.
 - Where does the bus stop? Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad and Patna.
 - Which vehicles can I hire? AC and non-AC buses with 20 to 50 seats, sedans and SUVs.
 

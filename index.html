@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Rourkela to Patna Daily AC Bus | Zain Bus, Zain Ventures India</title>
-<meta name="description" content="Zain bus: daily AC bus from Rourkela to Patna. Leaves 5:30 PM, arrives 6:45 AM, ₹1000 per seat. Book online or on WhatsApp. Bus and car hire in Rourkela." />
+<title>Rourkela to Patna AC Sleeper Bus | Zain Bus, Zain Ventures India</title>
+<meta name="description" content="Zain bus: daily AC sleeper and seater bus from Rourkela to Patna. Leaves 5:30 PM, arrives 6:45 AM. Seats ₹1000, sleepers from ₹1200. Book online or on WhatsApp. Bus and car hire in Rourkela." />
 <link rel="canonical" href="https://zainventures.in/" />
 <link rel="alternate" hreflang="en-IN" href="https://zainventures.in/" />
 <link rel="alternate" hreflang="x-default" href="https://zainventures.in/" />
@@ -20,8 +20,8 @@
 <meta name="geo.placename" content="Rourkela, Odisha, India" />
 <meta name="geo.position" content="22.2246;84.8595" />
 
-<meta property="og:title" content="Rourkela to Patna Daily AC Bus | Zain Bus, Zain Ventures India" />
-<meta property="og:description" content="Zain bus: daily AC bus from Rourkela to Patna. Leaves 5:30 PM, arrives 6:45 AM, ₹1000 per seat. Book online or on WhatsApp. Bus and car hire in Rourkela." />
+<meta property="og:title" content="Rourkela to Patna AC Sleeper Bus | Zain Bus, Zain Ventures India" />
+<meta property="og:description" content="Zain bus: daily AC sleeper and seater bus from Rourkela to Patna. Leaves 5:30 PM, arrives 6:45 AM. Seats ₹1000, sleepers from ₹1200. Book online or on WhatsApp. Bus and car hire in Rourkela." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://zainventures.in/" />
 <meta property="og:image" content="https://zainventures.in/logo.png" />
@@ -92,9 +92,9 @@
   {
    "@type": "Service",
    "@id": "https://zainventures.in/#tickets",
-   "name": "Rourkela to Patna daily AC bus",
+   "name": "Rourkela to Patna daily AC sleeper bus",
    "serviceType": "Intercity bus tickets",
-   "description": "Daily AC bus with 2+2 pushback seats between Rourkela and Patna, in both directions. Stops: Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad, Patna.",
+   "description": "Daily AC sleeper and seater bus between Rourkela and Patna, in both directions. 22 sleeper berths, 24 seats and a washroom. Stops: Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad, Patna.",
    "provider": {
     "@id": "https://zainventures.in/#business"
    },
@@ -151,7 +151,7 @@
   {
    "@type": "BusTrip",
    "@id": "https://zainventures.in/#rourkela-patna",
-   "name": "Rourkela to Patna daily AC bus",
+   "name": "Rourkela to Patna daily AC sleeper bus",
    "provider": {
     "@id": "https://zainventures.in/#business"
    },
@@ -165,19 +165,17 @@
    },
    "departureTime": "17:30:00+05:30",
    "arrivalTime": "06:45:00+05:30",
-   "description": "Daily AC bus with 2+2 pushback seats. Leaves Rourkela and arrives in Patna the next morning. The trip takes 13 hours 15 minutes.",
-   "offers": {
-    "@type": "Offer",
-    "price": "1000",
-    "priceCurrency": "INR",
-    "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/",
-    "availability": "https://schema.org/InStock"
-   }
+   "description": "Daily AC sleeper and seater bus with a washroom. Leaves Rourkela and arrives in Patna the next morning. The trip takes 13 hours 15 minutes.",
+   "offers": [
+    {"@type": "Offer", "name": "Seat", "price": "1000", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Single sleeper", "price": "1300", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Double sleeper, one berth", "price": "1200", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"}
+   ]
   },
   {
    "@type": "BusTrip",
    "@id": "https://zainventures.in/#patna-rourkela",
-   "name": "Patna to Rourkela daily AC bus",
+   "name": "Patna to Rourkela daily AC sleeper bus",
    "provider": {
     "@id": "https://zainventures.in/#business"
    },
@@ -191,14 +189,12 @@
    },
    "departureTime": "16:50:00+05:30",
    "arrivalTime": "06:05:00+05:30",
-   "description": "Daily AC bus with 2+2 pushback seats. Leaves Patna and arrives in Rourkela the next morning. The trip takes 13 hours 15 minutes.",
-   "offers": {
-    "@type": "Offer",
-    "price": "1000",
-    "priceCurrency": "INR",
-    "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/",
-    "availability": "https://schema.org/InStock"
-   }
+   "description": "Daily AC sleeper and seater bus with a washroom. Leaves Patna and arrives in Rourkela the next morning. The trip takes 13 hours 15 minutes.",
+   "offers": [
+    {"@type": "Offer", "name": "Seat", "price": "1000", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Single sleeper", "price": "1300", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Double sleeper, one berth", "price": "1200", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"}
+   ]
   },
   {
    "@type": "Service",
@@ -239,7 +235,15 @@
      "name": "What are the bus times and fares?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The bus leaves Rourkela at 5:30 PM and reaches Patna at 6:45 AM the next day. It leaves Patna at 4:50 PM and reaches Rourkela at 6:05 AM the next day. A seat for the full trip costs ₹1000. The booking page shows the current times and fares for each date."
+      "text": "The bus leaves Rourkela at 5:30 PM and reaches Patna at 6:45 AM the next day. It leaves Patna at 4:50 PM and reaches Rourkela at 6:05 AM the next day. A seat for the full trip costs ₹1000, a single sleeper ₹1300 and a double sleeper ₹1200 for each berth. The booking page shows the current times and fares for each date."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which type of bus is it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "An AC sleeper and seater bus with a washroom. The lower deck has 24 seats, 5 single sleepers and the washroom. The upper deck has 17 sleepers: 5 single and 12 double, which are two berths side by side."
      }
     },
     {
@@ -608,7 +612,7 @@
           <svg class="lamp" viewBox="0 0 260 78" aria-hidden="true"><g class="body"><path class="beam" fill="url(#beam)" d="M232 51 260 44v24l-28-12Z" /><rect x="18" y="2" width="30" height="5" rx="1.5" fill="#c6c9d0" /><rect x="82" y="1.6" width="72" height="5.4" rx="1.5" fill="#c6c9d0" /><path fill="url(#coat)" d="M9 6H214c8 0 12 3 14 10l4 28V62a4 4 0 0 1-4 4h-15a13 13 0 0 0-26 0H83a13 13 0 0 0-26 0a13 13 0 0 0-26 0H8a4 4 0 0 1-4-4V11a5 5 0 0 1 5-5Z" /><g fill="url(#glass)"><path d="M12 12H197l-4 15H12a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2Z" /><path d="M12 32H192l-4 15H12a2 2 0 0 1-2-2V34a2 2 0 0 1 2-2Z" /><path d="M203 11h10c7 0 10 2 11.5 7l3.5 25c.3 3-1 4.5-4 4.5H193.5Z" /></g><g class="berths late" fill="#ffd7a1"><rect x="41.5" y="33" width="28.5" height="13" /><rect x="161.5" y="13" width="28.5" height="13" /><rect x="71.5" y="33" width="28.5" height="13" /></g><g class="berths" fill="#ffd7a1"><rect x="41.5" y="13" width="28.5" height="13" /><rect x="101.5" y="13" width="28.5" height="13" /><rect x="131.5" y="33" width="28.5" height="13" /></g><g fill="#eeeff2"><rect x="40" y="12" width="1.5" height="15" /><rect x="40" y="32" width="1.5" height="15" /><rect x="70" y="12" width="1.5" height="15" /><rect x="70" y="32" width="1.5" height="15" /><rect x="100" y="12" width="1.5" height="15" /><rect x="100" y="32" width="1.5" height="15" /><rect x="130" y="12" width="1.5" height="15" /><rect x="130" y="32" width="1.5" height="15" /><rect x="160" y="12" width="1.5" height="15" /><rect x="160" y="32" width="1.5" height="15" /></g><path d="M12 13.2h184M12 33.2h179" stroke="#fff" stroke-opacity=".2" stroke-width=".8" fill="none" /><path d="M4 49.6H232" stroke="#d2b673" stroke-width="1.3" fill="none" /><text class="name" x="135" y="61.6" text-anchor="middle">ZAIN</text><path d="M4 59.5h25M215 59.5h17" stroke="#7d808a" stroke-opacity=".35" stroke-width=".8" fill="none" /><path class="head" d="M221 54.5h11v3.2h-9Z" fill="#fff3c9" /><rect x="4" y="38" width="1.8" height="13" rx=".9" fill="#ff5a4d" /><path d="M225 11c7 1 10.5 4 10.5 10v6" stroke="#cfd1d6" stroke-width="1.6" stroke-linecap="round" fill="none" /><rect x="233.7" y="25" width="3.6" height="11" rx="1.8" fill="#dfe1e5" /></g><g class="wheel"><circle cx="44" cy="66" r="10" fill="#15161a" stroke="#4b4e58" stroke-width="1" /><circle cx="44" cy="66" r="6.4" fill="url(#rim)" /><path d="M46.20 66.00L49.90 66.00M44.68 68.09L45.82 71.61M42.22 67.29L39.23 69.47M42.22 64.71L39.23 62.53M44.68 63.91L45.82 60.39" stroke="#5d6069" stroke-width="1.1" stroke-linecap="round" fill="none" /><circle cx="44" cy="66" r="1.9" fill="#2a2c32" /></g><g class="wheel"><circle cx="70" cy="66" r="10" fill="#15161a" stroke="#4b4e58" stroke-width="1" /><circle cx="70" cy="66" r="6.4" fill="url(#rim)" /><path d="M72.20 66.00L75.90 66.00M70.68 68.09L71.82 71.61M68.22 67.29L65.23 69.47M68.22 64.71L65.23 62.53M70.68 63.91L71.82 60.39" stroke="#5d6069" stroke-width="1.1" stroke-linecap="round" fill="none" /><circle cx="70" cy="66" r="1.9" fill="#2a2c32" /></g><g class="wheel"><circle cx="200" cy="66" r="10" fill="#15161a" stroke="#4b4e58" stroke-width="1" /><circle cx="200" cy="66" r="6.4" fill="url(#rim)" /><path d="M202.20 66.00L205.90 66.00M200.68 68.09L201.82 71.61M198.22 67.29L195.23 69.47M198.22 64.71L195.23 62.53M200.68 63.91L201.82 60.39" stroke="#5d6069" stroke-width="1.1" stroke-linecap="round" fill="none" /><circle cx="200" cy="66" r="1.9" fill="#2a2c32" /></g></svg>
         </div>
         <ol class="stops">
-          <li class="stop"><span class="state">Odisha</span><h3>Rourkela</h3><p>Board in comfort. An AC bus with 2+2 pushback seats, every day.</p></li>
+          <li class="stop"><span class="state">Odisha</span><h3>Rourkela</h3><p>Board in comfort. An AC sleeper bus with a washroom, every day.</p></li>
           <li class="stop"><span class="state">Jharkhand</span><h3>Gumla</h3><p>Through the green hills of Jharkhand.</p></li>
           <li class="stop"><span class="state">Jharkhand</span><h3>Chatra</h3><p>Forests and quiet roads.</p></li>
           <li class="stop"><span class="state">Bihar</span><h3>Gayaji</h3><p>Past Bodh Gaya, where the Buddha found enlightenment.</p></li>
@@ -632,7 +636,7 @@
             <div class="end"><b>6:45 AM</b><span>Patna, next day</span></div>
           </div>
           <p class="via">Via Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji and Jehanabad.</p>
-          <p class="fare"><b>₹1000</b> per seat. Shorter trips cost less.</p>
+          <p class="fare"><b>₹1000</b> a seat, <b>₹1300</b> a single sleeper, <b>₹1200</b> a double sleeper berth. Shorter trips cost less.</p>
           <a class="more seats" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&amp;to=PATNA" target="booking">See seats</a>
           <a class="more" href="/rourkela-to-patna-bus/">All stops and fares</a>
         </article>
@@ -644,16 +648,20 @@
             <div class="end"><b>6:05 AM</b><span>Rourkela, next day</span></div>
           </div>
           <p class="via">Via Jehanabad, Gayaji, Chatra, Lohardaga, Gumla, Simdega and Birmitrapur.</p>
-          <p class="fare"><b>₹1000</b> per seat. Shorter trips cost less.</p>
+          <p class="fare"><b>₹1000</b> a seat, <b>₹1300</b> a single sleeper, <b>₹1200</b> a double sleeper berth. Shorter trips cost less.</p>
           <a class="more seats" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=PATNA&amp;to=ROURKELA" target="booking">See seats</a>
           <a class="more" href="/patna-to-rourkela-bus/">All stops and fares</a>
         </article>
       </div>
       <dl class="facts">
         <div><dt>AC bus</dt><dd>On every trip</dd></div>
-        <div><dt>2+2 seats</dt><dd>Pushback</dd></div>
-        <div><dt>Pay online</dt><dd>UPI and cards</dd></div>
-        <div><dt>E-ticket</dt><dd>Instant</dd></div>
+        <div><dt>22 sleepers</dt><dd>10 single, 12 double</dd></div>
+        <div><dt>24 seats</dt><dd>On the lower deck</dd></div>
+        <div><dt>Washroom</dt><dd>On the lower deck</dd></div>
+        <div><dt>Charging point</dt><dd>And a reading light</dd></div>
+        <div><dt>Blanket</dt><dd>And a water bottle</dd></div>
+        <div><dt>CCTV</dt><dd>On board</dd></div>
+        <div><dt>E-ticket</dt><dd>Pay by UPI or card</dd></div>
       </dl>
     </div>
   </section>
@@ -685,7 +693,8 @@
       <h2 class="title">Questions</h2>
       <details><summary>How do I book a bus ticket to Patna?</summary><p>Book online on our <a href="#book">booking page</a>, or on WhatsApp with our automated booking assistant at <a href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket">+1 681 239 3370</a>. It replies at any hour. To talk to a person, call or WhatsApp <a href="tel:+919337000323">+91 93370 00323</a>.</p></details>
       <details><summary>Where does the bus stop?</summary><p>Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad and Patna. The bus runs daily in both directions.</p></details>
-      <details><summary>What are the bus times and fares?</summary><p>The bus leaves Rourkela at 5:30 PM and reaches Patna at 6:45 AM the next day. It leaves Patna at 4:50 PM and reaches Rourkela at 6:05 AM the next day. A seat for the full trip costs ₹1000. The booking page shows the current times and fares for each date.</p></details>
+      <details><summary>What are the bus times and fares?</summary><p>The bus leaves Rourkela at 5:30 PM and reaches Patna at 6:45 AM the next day. It leaves Patna at 4:50 PM and reaches Rourkela at 6:05 AM the next day. A seat for the full trip costs ₹1000, a single sleeper ₹1300 and a double sleeper ₹1200 for each berth. The booking page shows the current times and fares for each date.</p></details>
+      <details><summary>Which type of bus is it?</summary><p>An AC sleeper and seater bus with a washroom. The lower deck has 24 seats, 5 single sleepers and the washroom. The upper deck has 17 sleepers: 5 single and 12 double, which are two berths side by side.</p></details>
       <details><summary>Is Zain bus the same as Zain Ventures India?</summary><p>Yes. Zain Ventures India runs the Zain bus between Rourkela and Patna. The bus has the name ZAIN on its side.</p></details>
       <details><summary>How do I hire a bus or car?</summary><p>Call or WhatsApp <a href="tel:+919337000323">+91 93370 00323</a> with your date, route and group size. We reply with a price.</p></details>
       <details><summary>Which vehicles can I hire?</summary><p>AC and non-AC buses with 20 to 50 seats, sedans and SUVs.</p></details>

@@ -1,5 +1,5 @@
 {
- "_note": "Copied from the booking page on 2026-11-14. Run python3 _build/pages.py after a change.",
+ "_note": "Copied from the booking page on 2026-11-14. Sleeper fares from the owner on 2026-12-26. Run python3 _build/pages.py after a change.",
  "stops": [
   "ROURKELA",
   "BIRMITRAPUR",
@@ -103,5 +103,15 @@
   "PATNA>CHATRA": 390,
   "PATNA>GAYA JI": 210,
   "PATNA>JEHANABAD": 110
+ },
+ "sleeper_fares": {
+  "ROURKELA>PATNA": {
+   "single": 1300,
+   "double": 1200
+  },
+  "PATNA>ROURKELA": {
+   "single": 1300,
+   "double": 1200
+  }
  }
 }

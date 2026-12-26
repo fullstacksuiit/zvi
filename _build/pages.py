@@ -21,6 +21,18 @@ MAPS = "https://www.google.com/maps?cid=4369737631760114957"
 TIMETABLE = json.loads((ROOT / "_build/timetable.json").read_text())
 STOPS = TIMETABLE["stops"]
 FARES = TIMETABLE["fares"]
+# Only the full trip has sleeper fares so far. Shorter trips say "sleepers cost more" and point to the booking page.
+SLEEPER_FARES = TIMETABLE.get("sleeper_fares", {})
+
+BUS_KIND = "AC sleeper and seater bus"
+LAYOUT = ("The lower deck has 24 seats, 5 single sleepers and the washroom. "
+          "The upper deck has 17 sleepers: 5 single and 12 double, which are two berths side by side.")
+FACTS = [
+    ("AC bus", "On every trip"), ("22 sleepers", "10 single, 12 double"), ("24 seats", "On the lower deck"),
+    ("Washroom", "On the lower deck"), ("Charging point", "And a reading light"), ("Blanket", "And a water bottle"),
+    ("CCTV", "On board"), ("E-ticket", "Pay by UPI or card"),
+]
+FACTS_HTML = "\n".join(f"        <div><dt>{dt}</dt><dd>{dd}</dd></div>" for dt, dd in FACTS)
 
 # Booking-page key: (name, name in the stop table, state, name in Hindi)
 TOWNS = {
@@ -151,6 +163,35 @@ def booking_link(a, b):
     return BOOKING + "results/?" + urlencode({"from": a, "to": b})
 
 
+def fare_text(a, b):
+    seat, sleeper = FARES[f"{a}>{b}"], SLEEPER_FARES.get(f"{a}>{b}")
+    if sleeper:
+        return (f"A seat costs ₹{seat}. A single sleeper costs ₹{sleeper['single']}. "
+                f"A double sleeper costs ₹{sleeper['double']} for each berth.")
+    return f"A seat costs ₹{seat}. Sleepers cost more. The booking page shows their fare."
+
+
+def fare_html(a, b):
+    seat, sleeper = FARES[f"{a}>{b}"], SLEEPER_FARES.get(f"{a}>{b}")
+    if sleeper:
+        return (f"<b>₹{seat}</b> a seat, <b>₹{sleeper['single']}</b> a single sleeper, "
+                f"<b>₹{sleeper['double']}</b> a double sleeper berth. The booking page shows the days with a bus.")
+    return f"<b>₹{seat}</b> a seat. Sleepers cost more. The booking page shows the days with a bus and the current fares."
+
+
+def hindi_fare(a, b):
+    seat, sleeper = FARES[f"{a}>{b}"], SLEEPER_FARES.get(f"{a}>{b}")
+    if sleeper:
+        return f"किराया: सीट ₹{seat}, सिंगल स्लीपर ₹{sleeper['single']}, डबल स्लीपर ₹{sleeper['double']} प्रति बर्थ।"
+    return f"सीट का किराया ₹{seat} है। स्लीपर का किराया बुकिंग पेज पर देखें।"
+
+
+def offers(a, b, url):
+    seat, sleeper = FARES[f"{a}>{b}"], SLEEPER_FARES.get(f"{a}>{b}")
+    items = [("Seat", seat)] + ([("Single sleeper", sleeper["single"]), ("Double sleeper, one berth", sleeper["double"])] if sleeper else [])
+    return [{"@type": "Offer", "name": label, "price": str(price), "priceCurrency": "INR", "url": url} for label, price in items]
+
+
 def page(path, title, description, json_ld, nav_book, body, bar):
     url = f"{SITE}/{path}/"
     graph = json.dumps({"@context": "https://schema.org", "@graph": json_ld}, ensure_ascii=False, indent=1)
@@ -266,13 +307,14 @@ def route_page(a, b):
         (f"What time does the bus leave {A} for {B}?",
          f"The Zain bus leaves {A} at {there['leave']} and reaches {B} at {arrive_text}. The trip takes {there['duration']}."),
         (f"How much is a bus ticket from {A} to {B}?",
-         f"A seat costs ₹{there['fare']}. The booking page shows the current fare for each date."),
+         fare_text(a, b) + " The booking page shows the current fare for each date."),
         ("Which days does the bus run?",
          "The booking page shows the days with a bus. Choose your date there, or call {phone}."),
         (f"How do I book the {A} to {B} bus?",
          "Book online on the booking page, or on WhatsApp with our automated booking assistant at {bot}. It replies at any hour. "
          "To talk to a person, call or WhatsApp {phone}. Pay by UPI or card. The e-ticket is instant."),
-        ("Which type of bus is it?", "An AC bus with 2+2 pushback seats."),
+        ("Which type of bus is it?", f"An {BUS_KIND}. {LAYOUT}"),
+        ("Is there a washroom on the bus?", "Yes. The washroom is on the lower deck."),
     ])
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES
                    else f'<a class="more" href="{escape(booking_link(b, a))}" data-seats>See seats</a>')
@@ -283,7 +325,7 @@ def route_page(a, b):
     <p class="crumbs"><a href="/">Home</a> › {label}</p>
     <div class="hero">
       <h1>{label}</h1>
-      <p class="lead">The Zain bus leaves {A} at {there['leave']} and reaches {B} at {arrive_text}. A seat costs ₹{there['fare']}.</p>
+      <p class="lead">The Zain {BUS_KIND} leaves {A} at {there['leave']} and reaches {B} at {arrive_text}. {fare_text(a, b)}</p>
       <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{wa}">{WA_ICON}Book on WhatsApp</a></div>
     </div>
     <article class="leg">
@@ -292,7 +334,7 @@ def route_page(a, b):
         <div class="dur"><i>{there['duration']}</i></div>
         <div class="end"><b>{there['arrive']}</b><span>{B}{arrive_day}</span></div>
       </div>
-      <p class="fare"><b>₹{there['fare']}</b> per seat. The booking page shows the days with a bus and the current fare.</p>
+      <p class="fare">{fare_html(a, b)}</p>
     </article>
   </div>
 
@@ -300,7 +342,7 @@ def route_page(a, b):
     <div class="wrap">
       <h2>Stops and times</h2>
       <table>
-        <thead><tr><th>Stop</th><th>Time</th><th>Fare from {A}</th></tr></thead>
+        <thead><tr><th>Stop</th><th>Time</th><th>Seat fare from {A}</th></tr></thead>
         <tbody>
 {chr(10).join(rows)}
         </tbody>
@@ -312,18 +354,16 @@ def route_page(a, b):
     <div class="wrap">
       <h2>On the bus</h2>
       <dl class="facts">
-        <div><dt>AC bus</dt><dd>On every trip</dd></div>
-        <div><dt>2+2 seats</dt><dd>Pushback</dd></div>
-        <div><dt>Pay online</dt><dd>UPI and cards</dd></div>
-        <div><dt>E-ticket</dt><dd>Instant</dd></div>
+{FACTS_HTML}
       </dl>
+      <p>{LAYOUT}</p>
     </div>
   </section>
 
   <section>
     <div class="wrap">
       <h2>The return trip</h2>
-      <p>The bus from {B} to {A} leaves at {back['leave']} and arrives at {back_arrive}. A seat costs ₹{back['fare']}.</p>
+      <p>The bus from {B} to {A} leaves at {back['leave']} and arrives at {back_arrive}. {fare_text(b, a)}</p>
       {return_link}
     </div>
   </section>
@@ -338,7 +378,7 @@ def route_page(a, b):
   <section>
     <div class="wrap">
       <h2 lang="hi">{TOWNS[a][3]} से {TOWNS[b][3]} बस</h2>
-      <p class="hindi" lang="hi">ज़ैन बस (Zain Ventures India) की एसी बस {TOWNS[a][3]} से {hindi_time(there['leave'])} चलती है और {hindi_next}{hindi_time(there['arrive'])} {TOWNS[b][3]} पहुँचती है। किराया ₹{there['fare']} प्रति सीट है। टिकट ऑनलाइन बुक करें, या <a href="tel:{PHONE}">{PHONE_TEXT}</a> पर फ़ोन या व्हाट्सऐप करें।</p>
+      <p class="hindi" lang="hi">ज़ैन बस (Zain Ventures India) की एसी स्लीपर और सीटर बस {TOWNS[a][3]} से {hindi_time(there['leave'])} चलती है और {hindi_next}{hindi_time(there['arrive'])} {TOWNS[b][3]} पहुँचती है। बस में वॉशरूम है। {hindi_fare(a, b)} टिकट ऑनलाइन बुक करें, या <a href="tel:{PHONE}">{PHONE_TEXT}</a> पर फ़ोन या व्हाट्सऐप करें।</p>
     </div>
   </section>
 
@@ -358,18 +398,18 @@ def route_page(a, b):
     json_ld = [
         breadcrumb(path, label),
         {
-            "@type": "BusTrip", "@id": f"{SITE}/{path}/#trip", "name": f"{A} to {B} AC bus",
+            "@type": "BusTrip", "@id": f"{SITE}/{path}/#trip", "name": f"{A} to {B} AC sleeper bus",
             "provider": {"@id": f"{SITE}/#business"},
             "departureBusStop": bus_stop(a), "arrivalBusStop": bus_stop(b),
             "departureTime": iso_time(there["leave"]), "arrivalTime": iso_time(there["arrive"]),
-            "description": f"AC bus with 2+2 pushback seats from {A} to {B}. The trip takes {there['duration']}.",
-            "offers": {"@type": "Offer", "price": str(there["fare"]), "priceCurrency": "INR", "url": seats},
+            "description": f"{BUS_KIND.capitalize()} from {A} to {B}, with a washroom on board. The trip takes {there['duration']}.",
+            "offers": offers(a, b, seats),
         },
         faq_data,
     ]
-    title = f"{A} to {B} Bus: Time, Fare and Booking | Zain Bus"
-    description = (f"Zain bus from {A} to {B}: leaves {there['leave']}, arrives {arrive_text}. ₹{there['fare']} per seat. "
-                   "AC bus with 2+2 pushback seats. Book online or on WhatsApp.")
+    title = f"{A} to {B} Sleeper Bus: Time, Fare and Booking | Zain Bus"
+    description = (f"Zain bus from {A} to {B}: leaves {there['leave']}, arrives {arrive_text}. "
+                   f"AC sleeper and seater bus with a washroom. Seats from ₹{there['fare']}. Book online or on WhatsApp.")
     nav_book = f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
     bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
            f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
@@ -389,14 +429,18 @@ def train_page(t):
     stop_or = ", ".join(stops[:-1]) + " or " + stops[-1]
     gap = minutes(there["leave"]) - minutes(t["leave"])
     gap_text = f"about {round(abs(gap) / 60)} hours {'later' if gap > 0 else 'earlier'}"
+    sleeper = SLEEPER_FARES.get(f"{a}>{b}")
+    bus_fare_cell = (f"Seat ₹{there['fare']}<small>Sleeper ₹{sleeper['double']} to ₹{sleeper['single']}</small>" if sleeper
+                     else f"Seat ₹{there['fare']}")
 
     rows = [
         ("Leaves " + A, f"{t['leave']}", there["leave"]),
         ("Reaches " + B, f"About {t['arrive']}<small>Next day</small>", f"{there['arrive']}<small>Next day</small>"),
         ("Journey time", t["duration"].capitalize(), there["duration"]),
-        ("Your seat", "Often waitlisted<small>General coaches are crowded</small>", "Confirmed when you book"),
+        ("Your seat or berth", "Often waitlisted<small>General coaches are crowded</small>", "Confirmed when you book<small>Seats and sleeper berths</small>"),
+        ("Washroom", "Yes", "Yes, on the lower deck"),
         ("Goes via", TRAIN_VIA, stop_text),
-        ("Fare", "Sleeper class costs less than the bus<small>Check IRCTC</small>", f"₹{there['fare']}"),
+        ("Fare", "Sleeper class costs less than the bus<small>Check IRCTC</small>", bus_fare_cell),
     ]
     table = "\n".join(f"          <tr><td>{k}</td><td>{train}</td><td>{bus}</td></tr>" for k, train, bus in rows)
 
@@ -405,7 +449,7 @@ def train_page(t):
          f"The {t['train']} runs every day. It leaves {A} at about {t['leave']} and reaches {B} at about {t['arrive']} the next day. "
          "Check the current time on NTES or IRCTC, because the train often runs late."),
         ("My South Bihar Express ticket is waitlisted. What can I do?",
-         f"Book the Zain AC bus. Your seat is confirmed when you pay, and the e-ticket comes at once. "
+         f"Book the Zain AC sleeper bus. Your seat or sleeper berth is confirmed when you pay, and the e-ticket comes at once. "
          f"The bus leaves {A} at {there['leave']} and reaches {B} at {there['arrive']} the next day. Book online, or call or WhatsApp {{phone}}."),
         (f"Is the bus faster than the train from {A} to {B}?",
          f"Yes. The bus takes {there['duration']}. The {t['train']} takes {t['duration']}. "
@@ -420,7 +464,7 @@ def train_page(t):
     <p class="crumbs"><a href="/">Home</a> › {label}</p>
     <div class="hero">
       <h1>{label}</h1>
-      <p class="lead">Train ticket waitlisted, or the coach too crowded? The Zain AC bus leaves {A} every day at {there['leave']} and reaches {B} at {there['arrive']}. Your seat is confirmed when you book. ₹{there['fare']}.</p>
+      <p class="lead">Train ticket waitlisted, or the coach too crowded? The Zain AC sleeper bus leaves {A} every day at {there['leave']} and reaches {B} at {there['arrive']}. Your seat or berth is confirmed when you book. {fare_text(a, b)}</p>
       <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{escape(wa)}">{WA_ICON}Book on WhatsApp</a></div>
     </div>
   </div>
@@ -429,7 +473,7 @@ def train_page(t):
     <div class="wrap">
       <h2>South Bihar Express or the Zain bus</h2>
       <table class="compare">
-        <thead><tr><th></th><th>{t['train']}</th><th>Zain AC bus</th></tr></thead>
+        <thead><tr><th></th><th>{t['train']}</th><th>Zain AC sleeper bus</th></tr></thead>
         <tbody>
 {table}
         </tbody>
@@ -444,7 +488,8 @@ def train_page(t):
       <ul class="list">
         <li><b>Your train ticket is waitlisted or RAC</b> <span>· the bus seat is yours when you pay</span></li>
         <li><b>You travel before Chhath, Diwali or Holi</b> <span>· the train is full weeks before</span></li>
-        <li><b>You do not want a crowded coach</b> <span>· one passenger for each seat, AC, 2+2 pushback seats</span></li>
+        <li><b>You want to lie flat, but no berth is free on the train</b> <span>· the bus has 22 sleeper berths</span></li>
+        <li><b>You do not want a crowded coach</b> <span>· one passenger for each seat or berth, AC, a washroom on board</span></li>
         <li><b>You start or end at {stop_or}</b> <span>· the train does not stop there</span></li>
       </ul>
     </div>
@@ -454,7 +499,7 @@ def train_page(t):
     <div class="wrap">
       <h2>Take the train when</h2>
       <ul class="list">
-        <li><b>You have a confirmed berth</b> <span>· you can lie flat, and sleeper class costs less</span></li>
+        <li><b>You have a confirmed berth</b> <span>· sleeper class costs less than the bus</span></li>
         <li><b>You travel via {TRAIN_VIA}</b> <span>· the bus does not go there</span></li>
       </ul>
     </div>
@@ -470,7 +515,7 @@ def train_page(t):
   <section>
     <div class="wrap">
       <h2 lang="hi">ट्रेन वेटिंग में है? {TOWNS[a][3]} से {TOWNS[b][3]} एसी बस</h2>
-      <p class="hindi" lang="hi">साउथ बिहार एक्सप्रेस का टिकट वेटिंग में है या डिब्बे में बहुत भीड़ है? ज़ैन बस की एसी बस रोज़ {TOWNS[a][3]} से {hindi_time(there['leave'])} चलती है और अगले दिन {hindi_time(there['arrive'])} {TOWNS[b][3]} पहुँचती है। बुक करते ही सीट पक्की। किराया ₹{there['fare']}। टिकट ऑनलाइन बुक करें, या <a href="tel:{PHONE}">{PHONE_TEXT}</a> पर फ़ोन या व्हाट्सऐप करें।</p>
+      <p class="hindi" lang="hi">साउथ बिहार एक्सप्रेस का टिकट वेटिंग में है या डिब्बे में बहुत भीड़ है? ज़ैन बस की एसी स्लीपर बस रोज़ {TOWNS[a][3]} से {hindi_time(there['leave'])} चलती है और अगले दिन {hindi_time(there['arrive'])} {TOWNS[b][3]} पहुँचती है। बुक करते ही सीट या बर्थ पक्की। {hindi_fare(a, b)} टिकट ऑनलाइन बुक करें, या <a href="tel:{PHONE}">{PHONE_TEXT}</a> पर फ़ोन या व्हाट्सऐप करें।</p>
     </div>
   </section>
 
@@ -486,17 +531,17 @@ def train_page(t):
     json_ld = [
         breadcrumb(path, label),
         {
-            "@type": "BusTrip", "@id": f"{SITE}/{path}/#trip", "name": f"{A} to {B} AC bus",
+            "@type": "BusTrip", "@id": f"{SITE}/{path}/#trip", "name": f"{A} to {B} AC sleeper bus",
             "provider": {"@id": f"{SITE}/#business"},
             "departureTime": iso_time(there["leave"]), "arrivalTime": iso_time(there["arrive"]),
-            "description": f"Daily AC bus from {A} to {B}, a confirmed-seat alternative to a waitlisted train ticket. The trip takes {there['duration']}.",
-            "offers": {"@type": "Offer", "price": str(there["fare"]), "priceCurrency": "INR", "url": seats},
+            "description": f"Daily {BUS_KIND} from {A} to {B}, a confirmed seat or berth when a train ticket is waitlisted. The trip takes {there['duration']}.",
+            "offers": offers(a, b, seats),
         },
         faq_data,
     ]
     title = f"{A} to {B} Train or Bus: South Bihar Express vs Zain Bus"
-    description = (f"Train waitlisted? The Zain AC bus leaves {A} daily at {there['leave']} and reaches {B} at {there['arrive']}, "
-                   f"about the same time as the South Bihar Express. Confirmed seat, ₹{there['fare']}.")
+    description = (f"Train waitlisted? The Zain AC sleeper bus leaves {A} daily at {there['leave']} and reaches {B} at {there['arrive']}. "
+                   f"Confirmed seat or sleeper berth from ₹{there['fare']}, washroom on board.")
     nav_book = f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
     bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
            f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
