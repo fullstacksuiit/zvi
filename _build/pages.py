@@ -14,6 +14,8 @@ SITE = "https://zainventures.in"
 BOOKING = "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/"
 PHONE, PHONE_TEXT = "+919337000323", "+91 93370 00323"
 TICKET_WHATSAPP, HIRE_WHATSAPP = "16812393370", "919337000323"
+# The ticket number is an automated booking assistant on a US number; saying so stops people taking it for a scam.
+BOT_TEXT = "+1 681 239 3370"
 MAPS = "https://www.google.com/maps?cid=4369737631760114957"
 
 TIMETABLE = json.loads((ROOT / "_build/timetable.json").read_text())
@@ -208,14 +210,15 @@ def breadcrumb(path, label):
 
 
 def faq_parts(faq):
-    """Returns the FAQ as HTML and as schema.org data. The phone number is a link in the HTML only."""
+    """Returns the FAQ as HTML and as schema.org data. The phone numbers are links in the HTML only."""
     link = f'<a href="tel:{PHONE}">{PHONE_TEXT}</a>'
+    bot = f'<a href="{escape(whatsapp(TICKET_WHATSAPP, "Hi, I want to book a ticket."))}">{BOT_TEXT}</a>'
     html = "\n".join(
-        f"      <details><summary>{escape(q)}</summary><p>{escape(a).replace('{phone}', link)}</p></details>" for q, a in faq)
+        f"      <details><summary>{escape(q)}</summary><p>{escape(a).replace('{phone}', link).replace('{bot}', bot)}</p></details>" for q, a in faq)
     data = {
         "@type": "FAQPage",
         "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a.replace("{phone}", PHONE_TEXT)}}
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a.replace("{phone}", PHONE_TEXT).replace("{bot}", BOT_TEXT)}}
             for q, a in faq
         ],
     }
@@ -252,7 +255,8 @@ def route_page(a, b):
         ("Which days does the bus run?",
          "The booking page shows the days with a bus. Choose your date there, or call {phone}."),
         (f"How do I book the {A} to {B} bus?",
-         "Book online on the booking page, or call or WhatsApp {phone}. Pay by UPI or card. The e-ticket is instant."),
+         "Book online on the booking page, or on WhatsApp with our automated booking assistant at {bot}. It replies at any hour. "
+         "To talk to a person, call or WhatsApp {phone}. Pay by UPI or card. The e-ticket is instant."),
         ("Which type of bus is it?", "An AC bus with 2+2 pushback seats."),
     ])
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES

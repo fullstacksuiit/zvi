@@ -21,8 +21,8 @@
 - Pay online by UPI or card. The e-ticket is instant.
 - Times and fares can change. The booking page shows the current ones for each date.
 - Book online: https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/
-- Book on WhatsApp: https://wa.me/16812393370
-- Or call +91 93370 00323.
+- Book on WhatsApp with our automated booking assistant: https://wa.me/16812393370 (+1 681 239 3370). It replies at any hour.
+- To talk to a person, call or WhatsApp +91 93370 00323.
 
 ### 2. Bus and car hire
 - AC and non-AC buses, 20 to 50 seats.
@@ -45,12 +45,13 @@
 - Car hire in Rourkela: https://zainventures.in/car-hire-rourkela/
 
 ## Common questions
-- How do I book a bus ticket to Patna? Book online on the booking page, or call or WhatsApp +91 93370 00323.
+- How do I book a bus ticket to Patna? Book online on the booking page, or on WhatsApp with the automated booking assistant at +1 681 239 3370. To talk to a person, call or WhatsApp +91 93370 00323.
 - Where does the bus stop? Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad and Patna.
 - Which vehicles can I hire? AC and non-AC buses with 20 to 50 seats, sedans and SUVs.
 
 ## Contact
-- Phone and WhatsApp: +91 93370 00323 (https://wa.me/919337000323)
+- Phone and WhatsApp, answered by a person: +91 93370 00323 (https://wa.me/919337000323)
+- WhatsApp booking assistant, automated: +1 681 239 3370 (https://wa.me/16812393370)
 - Email: zainventures@outlook.com
 - Location: Rourkela, Odisha 769001, India
 - Google Maps: https://www.google.com/maps?cid=4369737631760114957
