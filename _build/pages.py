@@ -226,10 +226,10 @@ def page(path, title, description, json_ld, nav_book, body, bar):
 <meta property="og:description" content="{escape(description)}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{url}" />
-<meta property="og:image" content="{SITE}/logo.png" />
+<meta property="og:image" content="{SITE}/bus.jpg" />
 <meta property="og:locale" content="en_IN" />
 <meta property="og:site_name" content="Zain Ventures India" />
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
 {graph}
 </script>
