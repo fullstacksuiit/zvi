@@ -73,6 +73,7 @@ th:last-child, td:last-child { text-align: right; padding-right: 0; white-space:
 .facts div { padding: 16px 0; }
 .facts dt { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .facts dd { font-size: 14px; color: var(--grey); }
+.fact-i { display: block; width: 28px; height: 28px; margin-bottom: 12px; fill: none; stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .list { margin-top: 20px; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
 .list li { padding: 14px 0; border-bottom: 1px solid var(--hair); }

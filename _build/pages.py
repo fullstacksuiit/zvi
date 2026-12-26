@@ -27,12 +27,25 @@ SLEEPER_FARES = TIMETABLE.get("sleeper_fares", {})
 BUS_KIND = "AC sleeper and seater bus"
 LAYOUT = ("The lower deck has 24 seats, 5 single sleepers and the washroom. "
           "The upper deck has 17 sleepers: 5 single and 12 double, which are two berths side by side.")
+# Line icons on a 24 grid, drawn in the accent colour. Shared with the home page, which copies FACTS_HTML.
+FACT_ICONS = {
+    "ac": "M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5",
+    "bed": "M2 5v15M2 9h17a3 3 0 0 1 3 3v8M2 16h20M6 9v7",
+    "seat": "M7 3h6a1 1 0 0 1 1 1l1 9H8L6 4a1 1 0 0 1 1-1ZM5 13h14a1 1 0 0 1 1 1v2H5ZM7 16l-1 5M18 16l1 5",
+    "washroom": "M12 3v18M4.5 4.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M16.5 4.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M4 9h4v6H7v6H5v-6H4ZM16 9h4l1.5 7H20v5h-4v-5h-1.5Z",
+    "plug": "M12 22v-5M9 8V2M15 8V2M18 8v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8Z",
+    "blanket": "M5 5h14a2 2 0 0 1 2 2v2H3V7a2 2 0 0 1 2-2ZM3 9h18v4H3ZM3 13h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM7 9v4M17 13v6",
+    "cctv": "M3.5 7.5 16 4l2 6.5-12.5 3.5ZM18 7l3.5-1 .5 2.5-3.3 1M9 13l1 4H5M5 15v5",
+    "ticket": "M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 11v2M13 17v2",
+}
 FACTS = [
-    ("AC bus", "On every trip"), ("22 sleepers", "10 single, 12 double"), ("24 seats", "On the lower deck"),
-    ("Washroom", "On the lower deck"), ("Charging point", "And a reading light"), ("Blanket", "And a water bottle"),
-    ("CCTV", "On board"), ("E-ticket", "Pay by UPI or card"),
+    ("ac", "AC bus", "On every trip"), ("bed", "22 sleepers", "10 single, 12 double"), ("seat", "24 seats", "On the lower deck"),
+    ("washroom", "Washroom", "On the lower deck"), ("plug", "Charging point", "And a reading light"), ("blanket", "Blanket", "And a water bottle"),
+    ("cctv", "CCTV", "On board"), ("ticket", "E-ticket", "Pay by UPI or card"),
 ]
-FACTS_HTML = "\n".join(f"        <div><dt>{dt}</dt><dd>{dd}</dd></div>" for dt, dd in FACTS)
+FACTS_HTML = "\n".join(
+    f'        <div><svg class="fact-i" viewBox="0 0 24 24" aria-hidden="true"><path d="{FACT_ICONS[icon]}" /></svg><dt>{dt}</dt><dd>{dd}</dd></div>'
+    for icon, dt, dd in FACTS)
 
 # Booking-page key: (name, name in the stop table, state, name in Hindi)
 TOWNS = {
