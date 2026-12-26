@@ -334,19 +334,26 @@
   .hero h1 { font-size: clamp(46px, 12.4vw, 104px); font-weight: 600; line-height: 1.02; letter-spacing: -.045em; }
   .hero h1 span { display: block; }
   .hero .lead { margin: 18px auto 0; max-width: 24em; }
-  /* As on Zartaj: the photo fills a screen-tall hero under a dark layer, and the text is white. More .slide pictures can join it later for a carousel. */
-  .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(100svh - 52px); padding-bottom: 56px; background: #1d1d1f; color: #fff; }
+  /* As on Zartaj: the brand name sits on a screen-tall photo under a dark layer. More .slide pictures can join it later for a carousel. */
+  .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - 52px); padding: 48px 0 18vh; background: #1d1d1f; color: #fff; }
   .hero-media { position: absolute; inset: 0; z-index: -1; }
   .hero-media .slide, .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-media img { object-fit: cover; object-position: 50% 75%; }
-  .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, .5) 45%, rgba(0, 0, 0, .7)); }
-  .hero h1, .hero .lead, .hero .more { text-shadow: 0 1px 14px rgba(0, 0, 0, .45); }
+  .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .35), rgba(0, 0, 0, .45) 50%, rgba(0, 0, 0, .6)); }
+  .hero h1, .hero .lead { text-shadow: 0 1px 18px rgba(0, 0, 0, .4); }
+  /* The wordmark is drawn after the ZAIN lettering on the bus windscreen, so the site and the fleet match. */
+  .hero h1 .word svg { display: block; width: min(84vw, 760px); height: auto; margin: 0 auto; filter: drop-shadow(0 2px 16px rgba(0, 0, 0, .35)); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hero h1 .sub { margin-top: 18px; font-size: clamp(24px, 4vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
   .hero .lead { color: rgba(255, 255, 255, .9); }
-  .hero .find { background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); }
-  .hero .wa { background: #fff; color: var(--ink); box-shadow: none; }
-  .hero .more { color: #fff; }
   /* On a phone the quick-action bar covers the bottom 72px, so the hero ends above it. */
-  @media (max-width: 759px) { .hero { min-height: calc(100svh - 52px - 72px); padding-bottom: 32px; } }
+  @media (max-width: 759px) { .hero { min-height: calc(100svh - 52px - 72px); } }
+  /* A soft bounce under the hero says there is more below, and the link takes you to the search. */
+  .cue { position: absolute; left: 50%; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 12px; margin-left: -70px; width: 140px; color: rgba(255, 255, 255, .9); font-size: 14px; font-weight: 500; text-shadow: 0 1px 10px rgba(0, 0, 0, .4); }
+  .cue svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s var(--ease) infinite 1.6s; }
+  @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(7px); } }
+  .search { padding: 72px 0 96px; text-align: center; }
+  .search .find { margin-top: 28px; }
   .cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; margin-top: 26px; }
   .js .up { opacity: 0; transform: translateY(26px); filter: blur(10px); animation: up 1.1s var(--ease) forwards; animation-delay: calc(var(--i, 0) * .11s + .1s); }
   @keyframes up { to { opacity: 1; transform: none; filter: none; } }
@@ -598,9 +605,16 @@
       </picture>
     </div>
     <div class="wrap">
-      <h1><span class="up" style="--i:0">Rourkela to Patna,</span><span class="up" style="--i:1">every day.</span></h1>
-      <p class="lead up" style="--i:2">A calm, comfortable ride across three states. Or hire a bus or car for your own trip.</p>
-      <form class="find up" style="--i:3" action="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/" method="get" target="booking">
+      <h1><span class="word up" style="--i:0"><svg viewBox="-6 -6 612 132" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"><path d="M8 0H170V26L62 92H162V120H0V94L108 28H8Z" /><path d="M186 120 236 0H340V120H310V84H235L220 120ZM258 28H310V56H247Z" fill-rule="evenodd" /><path d="M356 0H388V120H356Z" /><path d="M404 120V0H436L568 80V0H600V120H568L436 40V120Z" /></g></svg><span class="vh">Zain</span></span><span class="sub up" style="--i:1">Rourkela to Patna, every day.</span></h1>
+      <p class="lead up" style="--i:2">An AC sleeper and seater bus across three states. Or hire a bus or car for your own trip.</p>
+    </div>
+    <a class="cue up" style="--i:3" href="#search"><span>Find your bus</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></a>
+  </section>
+
+  <section class="search" id="search">
+    <div class="wrap">
+      <h2 class="title">Find your bus.</h2>
+      <form class="find" action="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/" method="get" target="booking">
         <div class="pair">
           <label class="field"><span>From</span><select name="from"><option value="ROURKELA" selected>Rourkela</option><option value="BIRMITRAPUR">Birmitrapur</option><option value="SIMDEGA">Simdega</option><option value="GUMLA">Gumla</option><option value="LOHARDEGA">Lohardaga</option><option value="CHATRA">Chatra</option><option value="GAYA JI">Gayaji</option><option value="JEHANABAD">Jehanabad</option><option value="PATNA">Patna</option></select></label>
           <label class="field"><span>To</span><select name="to"><option value="ROURKELA">Rourkela</option><option value="BIRMITRAPUR">Birmitrapur</option><option value="SIMDEGA">Simdega</option><option value="GUMLA">Gumla</option><option value="LOHARDEGA">Lohardaga</option><option value="CHATRA">Chatra</option><option value="GAYA JI">Gayaji</option><option value="JEHANABAD">Jehanabad</option><option value="PATNA" selected>Patna</option></select></label>
@@ -609,7 +623,7 @@
         <label class="field"><span>Date</span><input type="date" name="date" required /></label>
         <button class="pill" type="submit">Find buses</button>
       </form>
-      <div class="cta up" style="--i:4">
+      <div class="cta">
         <a class="wa" href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket" data-book-wa><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>Book on WhatsApp</a>
         <a class="more" href="#hire">Hire a bus or car</a>
       </div>
