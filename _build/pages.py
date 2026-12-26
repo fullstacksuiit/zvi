@@ -79,6 +79,20 @@ HIRE_PAGES = [
     },
 ]
 
+# The train most people try first on this route. Times are from public timetables (NTES, RailYatri, ixigo), checked in December 2026.
+# Trains often run late and timetables change, so the pages say "about" and point to NTES.
+TRAIN_PAGES = [
+    {
+        "slug": "rourkela-to-patna-train-or-bus", "a": "ROURKELA", "b": "PATNA",
+        "train": "South Bihar Express (13287)", "leave": "3:20 PM", "arrive": "6:43 AM", "duration": "about 15h 20m",
+    },
+    {
+        "slug": "patna-to-rourkela-train-or-bus", "a": "PATNA", "b": "ROURKELA",
+        "train": "South Bihar Express (13288)", "leave": "8:10 PM", "arrive": "10:52 AM", "duration": "about 14h 40m",
+    },
+]
+TRAIN_VIA = "Chakradharpur, Asansol and Jhajha"
+
 ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="call" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></symbol><symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></symbol></svg>"""
 WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>'
 CALL_ICON = '<svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg>'
@@ -227,6 +241,7 @@ def faq_parts(faq):
 
 def more_links(skip):
     links = [(slug(a, b), f"{name(a)} to {name(b)} bus") for a, b in ROUTE_PAGES]
+    links += [(t["slug"], f"{name(t['a'])} to {name(t['b'])}: train or bus") for t in TRAIN_PAGES]
     links += [(h["slug"], h["h1"]) for h in HIRE_PAGES]
     return "\n".join(f'        <li><a href="/{path}/">{label}</a></li>' for path, label in links if path != skip)
 
@@ -362,6 +377,133 @@ def route_page(a, b):
     return path, page(path, title, description, json_ld, nav_book, body, bar)
 
 
+def train_page(t):
+    path, a, b = t["slug"], t["a"], t["b"]
+    A, B = name(a), name(b)
+    there = trip(a, b)
+    label = f"{A} to {B}: train or bus"
+    seats = booking_link(a, b)
+    wa = whatsapp(TICKET_WHATSAPP, f"Hi, my train ticket is waitlisted. I want a bus seat from {A} to {B}.")
+    stops = [TOWNS[key][0] for key, _, _ in there["rows"][1:-1]]
+    stop_text = ", ".join(stops[:-1]) + " and " + stops[-1]
+    stop_or = ", ".join(stops[:-1]) + " or " + stops[-1]
+    gap = minutes(there["leave"]) - minutes(t["leave"])
+    gap_text = f"about {round(abs(gap) / 60)} hours {'later' if gap > 0 else 'earlier'}"
+
+    rows = [
+        ("Leaves " + A, f"{t['leave']}", there["leave"]),
+        ("Reaches " + B, f"About {t['arrive']}<small>Next day</small>", f"{there['arrive']}<small>Next day</small>"),
+        ("Journey time", t["duration"].capitalize(), there["duration"]),
+        ("Your seat", "Often waitlisted<small>General coaches are crowded</small>", "Confirmed when you book"),
+        ("Goes via", TRAIN_VIA, stop_text),
+        ("Fare", "Sleeper class costs less than the bus<small>Check IRCTC</small>", f"₹{there['fare']}"),
+    ]
+    table = "\n".join(f"          <tr><td>{k}</td><td>{train}</td><td>{bus}</td></tr>" for k, train, bus in rows)
+
+    faq_html, faq_data = faq_parts([
+        (f"Which train goes from {A} to {B}?",
+         f"The {t['train']} runs every day. It leaves {A} at about {t['leave']} and reaches {B} at about {t['arrive']} the next day. "
+         "Check the current time on NTES or IRCTC, because the train often runs late."),
+        ("My South Bihar Express ticket is waitlisted. What can I do?",
+         f"Book the Zain AC bus. Your seat is confirmed when you pay, and the e-ticket comes at once. "
+         f"The bus leaves {A} at {there['leave']} and reaches {B} at {there['arrive']} the next day. Book online, or call or WhatsApp {{phone}}."),
+        (f"Is the bus faster than the train from {A} to {B}?",
+         f"Yes. The bus takes {there['duration']}. The {t['train']} takes {t['duration']}. "
+         f"The bus leaves {A} {gap_text} than the train."),
+        ("Does the South Bihar Express stop at Gaya, Gumla or Simdega?",
+         f"No. The train goes via {TRAIN_VIA}. The Zain bus stops at {stop_text}."),
+        ("When is the train hardest to book?",
+         "Before Chhath Puja, Diwali and Holi, and in the summer holidays. Then the train fills weeks before the trip. Book the bus early for these dates too."),
+    ])
+
+    body = f"""  <div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> › {label}</p>
+    <div class="hero">
+      <h1>{label}</h1>
+      <p class="lead">Train ticket waitlisted, or the coach too crowded? The Zain AC bus leaves {A} every day at {there['leave']} and reaches {B} at {there['arrive']}. Your seat is confirmed when you book. ₹{there['fare']}.</p>
+      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{escape(wa)}">{WA_ICON}Book on WhatsApp</a></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>South Bihar Express or the Zain bus</h2>
+      <table class="compare">
+        <thead><tr><th></th><th>{t['train']}</th><th>Zain AC bus</th></tr></thead>
+        <tbody>
+{table}
+        </tbody>
+      </table>
+      <p class="note">Train times are from public timetables and can change. Check NTES or IRCTC before you travel.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Take the bus when</h2>
+      <ul class="list">
+        <li><b>Your train ticket is waitlisted or RAC</b> <span>· the bus seat is yours when you pay</span></li>
+        <li><b>You travel before Chhath, Diwali or Holi</b> <span>· the train is full weeks before</span></li>
+        <li><b>You do not want a crowded coach</b> <span>· one passenger for each seat, AC, 2+2 pushback seats</span></li>
+        <li><b>You start or end at {stop_or}</b> <span>· the train does not stop there</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Take the train when</h2>
+      <ul class="list">
+        <li><b>You have a confirmed berth</b> <span>· you can lie flat, and sleeper class costs less</span></li>
+        <li><b>You travel via {TRAIN_VIA}</b> <span>· the bus does not go there</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+{faq_html}
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang="hi">ट्रेन वेटिंग में है? {TOWNS[a][3]} से {TOWNS[b][3]} एसी बस</h2>
+      <p class="hindi" lang="hi">साउथ बिहार एक्सप्रेस का टिकट वेटिंग में है या डिब्बे में बहुत भीड़ है? ज़ैन बस की एसी बस रोज़ {TOWNS[a][3]} से {hindi_time(there['leave'])} चलती है और अगले दिन {hindi_time(there['arrive'])} {TOWNS[b][3]} पहुँचती है। बुक करते ही सीट पक्की। किराया ₹{there['fare']}। टिकट ऑनलाइन बुक करें, या <a href="tel:{PHONE}">{PHONE_TEXT}</a> पर फ़ोन या व्हाट्सऐप करें।</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>More routes</h2>
+      <ul class="links">
+{more_links(path)}
+      </ul>
+    </div>
+  </section>"""
+
+    json_ld = [
+        breadcrumb(path, label),
+        {
+            "@type": "BusTrip", "@id": f"{SITE}/{path}/#trip", "name": f"{A} to {B} AC bus",
+            "provider": {"@id": f"{SITE}/#business"},
+            "departureTime": iso_time(there["leave"]), "arrivalTime": iso_time(there["arrive"]),
+            "description": f"Daily AC bus from {A} to {B}, a confirmed-seat alternative to a waitlisted train ticket. The trip takes {there['duration']}.",
+            "offers": {"@type": "Offer", "price": str(there["fare"]), "priceCurrency": "INR", "url": seats},
+        },
+        faq_data,
+    ]
+    title = f"{A} to {B} Train or Bus: South Bihar Express vs Zain Bus"
+    description = (f"Train waitlisted? The Zain AC bus leaves {A} daily at {there['leave']} and reaches {B} at {there['arrive']}, "
+                   f"about the same time as the South Bihar Express. Confirmed seat, ₹{there['fare']}.")
+    nav_book = f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
+    bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
+           f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
+           f'  <a class="ghost" href="{escape(wa)}" aria-label="Book on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
+    return path, page(path, title, description, json_ld, nav_book, body, bar)
+
+
 def hire_page(h):
     path = h["slug"]
     wa = whatsapp(HIRE_WHATSAPP, f"Hi, I want to hire a {'bus' if 'bus' in path else 'car'}.")
@@ -454,7 +596,8 @@ def sitemap(paths):
 
 
 def main():
-    pages = [route_page(a, b) for a, b in ROUTE_PAGES] + [hire_page(h) for h in HIRE_PAGES]
+    pages = ([route_page(a, b) for a, b in ROUTE_PAGES] + [train_page(t) for t in TRAIN_PAGES]
+             + [hire_page(h) for h in HIRE_PAGES])
     for path, html in pages:
         (ROOT / path).mkdir(exist_ok=True)
         (ROOT / path / "index.html").write_text(html)

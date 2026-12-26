@@ -65,6 +65,9 @@ td:first-child { font-weight: 600; letter-spacing: -.02em; }
 td small { display: block; font-size: 13px; font-weight: 400; color: var(--grey); letter-spacing: 0; }
 th:last-child, td:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
 .note { font-size: 14px; }
+.compare td:first-child { color: var(--grey); }
+.compare th:last-child, .compare td:last-child { text-align: left; white-space: normal; }
+.compare td { width: 37%; } .compare td:first-child { width: 26%; }
 
 .facts { display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; border-radius: var(--r); background: var(--mist); padding: 10px 24px; }
 .facts div { padding: 16px 0; }
