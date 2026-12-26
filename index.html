@@ -13,6 +13,9 @@
 <meta name="theme-color" content="#ffffff" />
 <link rel="icon" type="image/png" href="logo-96.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;display=swap&amp;text=ZAINReliabtyvmn%20." />
 <link rel="manifest" href="site.webmanifest" />
 <link rel="preconnect" href="https://fleetmanager.pythonanywhere.com" />
 
@@ -340,12 +343,9 @@
   .hero-media .slide, .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-media img { object-fit: cover; object-position: 50% 75%; }
   .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .35), rgba(0, 0, 0, .45) 50%, rgba(0, 0, 0, .6)); }
-  .hero h1, .hero .lead { text-shadow: 0 1px 18px rgba(0, 0, 0, .4); }
-  /* The wordmark is drawn after the ZAIN lettering on the bus windscreen, so the site and the fleet match. */
-  .hero h1 .word svg { display: block; width: min(84vw, 760px); height: auto; margin: 0 auto; filter: drop-shadow(0 2px 16px rgba(0, 0, 0, .35)); }
-  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .hero h1 .sub { margin-top: 18px; font-size: clamp(24px, 4vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
-  .hero .lead { color: rgba(255, 255, 255, .9); }
+  /* Cinzel for the name and Cormorant for the motto. The font link asks only for the letters used here, so the download stays tiny. */
+  .hero .word { font: 500 clamp(76px, 20vw, 196px)/1 "Cinzel", "Trajan Pro", Didot, Georgia, serif; letter-spacing: .14em; margin-right: -.14em; text-transform: uppercase; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+  .hero .motto { margin-top: 14px; font: italic 500 clamp(24px, 4.4vw, 40px)/1.2 "Cormorant Garamond", Didot, Georgia, serif; letter-spacing: .01em; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 16px rgba(0, 0, 0, .4); }
   /* On a phone the quick-action bar covers the bottom 72px, so the hero ends above it. */
   @media (max-width: 759px) { .hero { min-height: calc(100svh - 52px - 72px); } }
   /* A soft bounce under the hero says there is more below, and the link takes you to the search. */
@@ -353,6 +353,7 @@
   .cue svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s var(--ease) infinite 1.6s; }
   @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(7px); } }
   .search { padding: 72px 0 96px; text-align: center; }
+  .search .lead { margin: 14px auto 0; max-width: 26em; }
   .search .find { margin-top: 28px; }
   .cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; margin-top: 26px; }
   .js .up { opacity: 0; transform: translateY(26px); filter: blur(10px); animation: up 1.1s var(--ease) forwards; animation-delay: calc(var(--i, 0) * .11s + .1s); }
@@ -605,15 +606,16 @@
       </picture>
     </div>
     <div class="wrap">
-      <h1><span class="word up" style="--i:0"><svg viewBox="-6 -6 612 132" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"><path d="M8 0H170V26L62 92H162V120H0V94L108 28H8Z" /><path d="M186 120 236 0H340V120H310V84H235L220 120ZM258 28H310V56H247Z" fill-rule="evenodd" /><path d="M356 0H388V120H356Z" /><path d="M404 120V0H436L568 80V0H600V120H568L436 40V120Z" /></g></svg><span class="vh">Zain</span></span><span class="sub up" style="--i:1">Rourkela to Patna, every day.</span></h1>
-      <p class="lead up" style="--i:2">An AC sleeper and seater bus across three states. Or hire a bus or car for your own trip.</p>
+      <h1 class="word up" style="--i:0">Zain</h1>
+      <p class="motto up" style="--i:1">Reliability in every mile.</p>
     </div>
     <a class="cue up" style="--i:3" href="#search"><span>Find your bus</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></a>
   </section>
 
   <section class="search" id="search">
     <div class="wrap">
-      <h2 class="title">Find your bus.</h2>
+      <h2 class="title">Rourkela to Patna, every day.</h2>
+      <p class="lead">An AC sleeper and seater bus across three states. Or hire a bus or car for your own trip.</p>
       <form class="find" action="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/" method="get" target="booking">
         <div class="pair">
           <label class="field"><span>From</span><select name="from"><option value="ROURKELA" selected>Rourkela</option><option value="BIRMITRAPUR">Birmitrapur</option><option value="SIMDEGA">Simdega</option><option value="GUMLA">Gumla</option><option value="LOHARDEGA">Lohardaga</option><option value="CHATRA">Chatra</option><option value="GAYA JI">Gayaji</option><option value="JEHANABAD">Jehanabad</option><option value="PATNA">Patna</option></select></label>
