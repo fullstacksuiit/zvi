@@ -40,7 +40,7 @@ FACT_ICONS = {
 }
 FACTS = [
     ("ac", "AC bus", "On every trip"), ("bed", "22 sleepers", "10 single, 12 double"), ("seat", "24 seats", "On the lower deck"),
-    ("washroom", "Washroom", "Clean urinal toilet"), ("plug", "Charging point", "And a reading light"), ("blanket", "Blanket", "And a water bottle"),
+    ("washroom", "Washroom", "Clean toilet"), ("plug", "Charging point", "And a reading light"), ("blanket", "Blanket", "And a water bottle"),
     ("cctv", "CCTV", "On board"), ("ticket", "E-ticket", "Pay by UPI or card"),
 ]
 FACTS_HTML = "\n".join(
@@ -327,7 +327,7 @@ def route_page(a, b):
          "Book online on the booking page, or on WhatsApp with our automated booking assistant at {bot}. It replies at any hour. "
          "To talk to a person, call or WhatsApp {phone}. Pay by UPI or card. The e-ticket is instant."),
         ("Which type of bus is it?", f"An {BUS_KIND}. {LAYOUT}"),
-        ("Is there a washroom on the bus?", "Yes. The bus has a clean urinal toilet."),
+        ("Is there a washroom on the bus?", "Yes. The bus has a clean toilet."),
     ])
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES
                    else f'<a class="more" href="{escape(booking_link(b, a))}" data-seats>See seats</a>')
@@ -451,7 +451,7 @@ def train_page(t):
         ("Reaches " + B, f"About {t['arrive']}<small>Next day</small>", f"{there['arrive']}<small>Next day</small>"),
         ("Journey time", t["duration"].capitalize(), there["duration"]),
         ("Your seat or berth", "Often waitlisted<small>General coaches are crowded</small>", "Confirmed when you book<small>Seats and sleeper berths</small>"),
-        ("Washroom", "Yes", "Yes, a clean urinal toilet"),
+        ("Washroom", "Yes", "Yes, a clean toilet"),
         ("Goes via", TRAIN_VIA, stop_text),
         ("Fare", "Sleeper class costs less than the bus<small>Check IRCTC</small>", bus_fare_cell),
     ]
