@@ -560,20 +560,31 @@
     .foot .wrap { grid-template-columns: 1fr 1fr; }
     .foot .legal, .foot .routes { grid-column: 1 / -1; }
   }
-  /* Photos: a sideways reel that snaps to each photo. Swipe on a phone, or use the arrows. Each photo keeps its own shape at one height. */
-  .photos { padding: 96px 0 24px; }
-  .photos .lead { margin-top: 12px; }
-  .reel { --edge: max(22px, calc((100vw - 1040px) / 2 + 22px)); display: flex; gap: 14px; margin-top: 32px; padding: 0 var(--edge); scroll-padding: 0 var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .reel::-webkit-scrollbar { display: none; }
-  .reel:focus-visible { outline-offset: -3px; }
-  .frame { flex: none; margin: 0; scroll-snap-align: start; }
-  .frame img { display: block; width: auto; max-width: 84vw; height: min(560px, 72vw); object-fit: cover; border-radius: 22px; background: var(--mist); }
-  .frame figcaption { margin-top: 12px; font-size: 14px; color: var(--grey); }
-  .reel-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-  .reel-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--mist); color: var(--ink); cursor: pointer; transition: background-color .2s, opacity .2s; }
-  .reel-btn:hover { background: #e8e8ed; }
-  .reel-btn:disabled { opacity: .35; cursor: default; }
-  .reel-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Photos: a full-screen carousel. Each photo shows whole over a blurred copy of itself, so portrait and landscape photos both fill the screen. */
+  .photos { background: #000; color: #fff; }
+  .stage { position: relative; height: calc(100svh - 52px); min-height: 420px; overflow: hidden; outline: none; touch-action: pan-y; }
+  .stage:focus-visible { box-shadow: inset 0 0 0 3px var(--green-lit); }
+  .slide { position: absolute; inset: 0; margin: 0; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s linear .7s; }
+  .slide.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
+  .slide .haze { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(36px) brightness(.45) saturate(1.2); }
+  .slide picture { position: absolute; inset: 68px 0 84px; display: block; }
+  .slide .shot { width: 100%; height: 100%; object-fit: contain; }
+  .slide.is-on .shot { animation: settle 1.2s var(--ease); }
+  @keyframes settle { from { transform: scale(1.03); } }
+  .slide figcaption { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 15px; color: rgba(255, 255, 255, .85); }
+  .stage-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 20px 22px; background: linear-gradient(rgba(0, 0, 0, .55), transparent); }
+  .stage-top .title { font-size: clamp(22px, 3vw, 30px); }
+  .count { font-size: 14px; color: rgba(255, 255, 255, .75); font-variant-numeric: tabular-nums; }
+  .arrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 52px; height: 52px; margin-top: -26px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background-color .2s, transform .2s var(--ease); }
+  .arrow:hover { background: rgba(255, 255, 255, .28); }
+  .arrow:active { transform: scale(.94); }
+  .arrow.prev { left: 16px; } .arrow.next { right: 16px; }
+  .arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dots { position: absolute; z-index: 2; left: 50%; bottom: 46px; display: flex; transform: translateX(-50%); }
+  .dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .dots button::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: rgba(255, 255, 255, .4); transition: background-color .2s, transform .2s; }
+  .dots button[aria-current]::before { background: #fff; transform: scale(1.25); }
+  @media (min-width: 760px) { .stage-top { padding: 28px 40px; } .arrow.prev { left: 32px; } .arrow.next { right: 32px; } .slide picture { inset: 88px 120px 96px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -684,19 +695,38 @@
     </div>
   </section>
 
-  <section class="photos" id="photos">
-    <div class="wrap">
-      <h2 class="title">See the bus.</h2>
-      <p class="lead">The new AC sleeper and seater bus, inside and out.</p>
+  <section class="photos" id="photos" aria-roledescription="carousel" aria-label="Photos of the bus">
+    <div class="stage" tabindex="0">
+      <figure class="slide is-on" role="group" aria-roledescription="slide" aria-label="1 of 5">
+        <img class="haze" src="/photos/fleet.jpg" alt="" loading="lazy" decoding="async" />
+        <picture><source type="image/avif" srcset="/photos/fleet.avif" /><img class="shot" src="/photos/fleet.jpg" width="1600" height="1131" alt="Four Zain buses parked side by side under a clear sky" loading="lazy" decoding="async" /></picture>
+        <figcaption>The Zain fleet</figcaption>
+      </figure>
+      <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5" aria-hidden="true">
+        <img class="haze" src="/photos/bus.jpg" alt="" loading="lazy" decoding="async" />
+        <picture><source type="image/avif" srcset="/photos/bus.avif" /><img class="shot" src="/photos/bus.jpg" width="858" height="1168" alt="The front of the black Zain AC sleeper bus on the road" loading="lazy" decoding="async" /></picture>
+        <figcaption>The new AC sleeper bus</figcaption>
+      </figure>
+      <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5" aria-hidden="true">
+        <img class="haze" src="/photos/aisle.jpg" alt="" loading="lazy" decoding="async" />
+        <picture><source type="image/avif" srcset="/photos/aisle.avif" /><img class="shot" src="/photos/aisle.jpg" width="1280" height="960" alt="The lower deck: rows of seats on one side, curtained sleeper berths on the other, and a lit aisle" loading="lazy" decoding="async" /></picture>
+        <figcaption>Seats and sleeper berths on the lower deck</figcaption>
+      </figure>
+      <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5" aria-hidden="true">
+        <img class="haze" src="/photos/berth.jpg" alt="" loading="lazy" decoding="async" />
+        <picture><source type="image/avif" srcset="/photos/berth.avif" /><img class="shot" src="/photos/berth.jpg" width="960" height="1280" alt="A lower sleeper berth with a mattress, a padded backrest and curtains" loading="lazy" decoding="async" /></picture>
+        <figcaption>A sleeper berth, with curtains</figcaption>
+      </figure>
+      <figure class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5" aria-hidden="true">
+        <img class="haze" src="/photos/washroom.jpg" alt="" loading="lazy" decoding="async" />
+        <picture><source type="image/avif" srcset="/photos/washroom.avif" /><img class="shot" src="/photos/washroom.jpg" width="1200" height="1120" alt="The bus washroom with a toilet, a wash basin and a soap dispenser" loading="lazy" decoding="async" /></picture>
+        <figcaption>The washroom on the lower deck</figcaption>
+      </figure>
+      <div class="stage-top"><h2 class="title">See the bus.</h2><p class="count" aria-live="polite"><span>1</span> / 5</p></div>
+      <button class="arrow prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button class="arrow next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <div class="dots"><button type="button" aria-label="Photo 1" aria-current="true"></button><button type="button" aria-label="Photo 2"></button><button type="button" aria-label="Photo 3"></button><button type="button" aria-label="Photo 4"></button><button type="button" aria-label="Photo 5"></button></div>
     </div>
-    <div class="reel" tabindex="0" role="region" aria-label="Photos of the bus. Scroll sideways to see more.">
-      <figure class="frame"><picture><source type="image/avif" srcset="/photos/fleet-1x.avif 1x, /photos/fleet-2x.avif 2x" /><img src="/photos/fleet.jpg" width="792" height="560" alt="Four Zain buses parked side by side under a clear sky" loading="lazy" decoding="async" /></picture><figcaption>The Zain fleet</figcaption></figure>
-      <figure class="frame"><picture><source type="image/avif" srcset="/photos/bus-1x.avif 1x, /photos/bus-2x.avif 2x" /><img src="/photos/bus.jpg" width="411" height="560" alt="The front of the black Zain AC sleeper bus on the road" loading="lazy" decoding="async" /></picture><figcaption>The new AC sleeper bus</figcaption></figure>
-      <figure class="frame"><picture><source type="image/avif" srcset="/photos/aisle-1x.avif 1x, /photos/aisle-2x.avif 2x" /><img src="/photos/aisle.jpg" width="747" height="560" alt="The lower deck: rows of seats on one side, curtained sleeper berths on the other, and a lit aisle" loading="lazy" decoding="async" /></picture><figcaption>Seats and sleeper berths on the lower deck</figcaption></figure>
-      <figure class="frame"><picture><source type="image/avif" srcset="/photos/berth-1x.avif 1x, /photos/berth-2x.avif 2x" /><img src="/photos/berth.jpg" width="420" height="560" alt="A lower sleeper berth with a mattress, a padded backrest and curtains" loading="lazy" decoding="async" /></picture><figcaption>A sleeper berth, with curtains</figcaption></figure>
-      <figure class="frame"><picture><source type="image/avif" srcset="/photos/washroom-1x.avif 1x, /photos/washroom-2x.avif 2x" /><img src="/photos/washroom.jpg" width="600" height="560" alt="The bus washroom with a toilet, a wash basin and a soap dispenser" loading="lazy" decoding="async" /></picture><figcaption>The washroom on the lower deck</figcaption></figure>
-    </div>
-    <div class="wrap reel-nav"><button class="reel-btn" type="button" data-step="-1" aria-label="Previous photo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button><button class="reel-btn" type="button" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button></div>
   </section>
 
   <section class="book" id="book">
@@ -926,32 +956,47 @@
   })();
 </script>
 <script>
-  // The arrows move the photo reel by one photo, and grey out at either end.
+  // Photo carousel: the arrow buttons, the dots, the keyboard arrow keys and a sideways swipe all move one photo.
   (function () {
-    var reel = document.querySelector(".reel");
-    if (!reel) return;
-    var buttons = document.querySelectorAll(".reel-btn");
-    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function update() {
-      buttons[0].disabled = reel.scrollLeft < 4;
-      buttons[1].disabled = reel.scrollLeft + reel.clientWidth > reel.scrollWidth - 4;
-    }
-    buttons.forEach(function (button) {
-      button.addEventListener("click", function () {
-        // The photos have different widths, so go to where the next or previous photo starts, not a fixed distance.
-        var edge = parseFloat(getComputedStyle(reel).paddingLeft), base = reel.getBoundingClientRect().left;
-        var starts = Array.prototype.map.call(reel.querySelectorAll(".frame"), function (frame) {
-          return frame.getBoundingClientRect().left - base - edge + reel.scrollLeft;
-        });
-        var now = reel.scrollLeft, forward = button.dataset.step === "1";
-        var target = forward ? starts.filter(function (x) { return x > now + 4; })[0]
-                             : starts.filter(function (x) { return x < now - 4; }).pop();
-        reel.scrollTo({ left: target === undefined ? (forward ? reel.scrollWidth : 0) : target, behavior: still ? "auto" : "smooth" });
+    var stage = document.querySelector(".stage");
+    if (!stage) return;
+    var slides = stage.querySelectorAll(".slide"), dots = stage.querySelectorAll(".dots button");
+    var count = stage.querySelector(".count span"), current = 0;
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach(function (slide, i) {
+        slide.classList.toggle("is-on", i === current);
+        if (i === current) slide.removeAttribute("aria-hidden"); else slide.setAttribute("aria-hidden", "true");
       });
+      dots.forEach(function (dot, i) {
+        if (i === current) dot.setAttribute("aria-current", "true"); else dot.removeAttribute("aria-current");
+      });
+      count.textContent = current + 1;
+      // Load this photo and the next one now, so a click never shows an empty slide.
+      [current, (current + 1) % slides.length].forEach(function (i) {
+        slides[i].querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+      });
+    }
+    stage.querySelector(".prev").addEventListener("click", function () { show(current - 1); });
+    stage.querySelector(".next").addEventListener("click", function () { show(current + 1); });
+    dots.forEach(function (dot, i) { dot.addEventListener("click", function () { show(i); }); });
+    // Arrow keys work while the carousel fills most of the screen, unless someone is typing in a field.
+    addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+      var box = stage.getBoundingClientRect();
+      if (box.top > innerHeight * .4 || box.bottom < innerHeight * .6) return;
+      event.preventDefault();
+      show(current + (event.key === "ArrowRight" ? 1 : -1));
     });
-    reel.addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
-    update();
+    var startX = null;
+    stage.addEventListener("pointerdown", function (event) { startX = event.clientX; });
+    stage.addEventListener("pointerup", function (event) {
+      if (startX === null) return;
+      var moved = event.clientX - startX;
+      startX = null;
+      if (Math.abs(moved) > 40) show(current + (moved < 0 ? 1 : -1));
+    });
   })();
 </script>
 <script src="/app.js" defer></script>
