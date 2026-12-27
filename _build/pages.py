@@ -36,15 +36,19 @@ FACT_ICONS = {
     "plug": "M12 22v-5M9 8V2M15 8V2M18 8v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8Z",
     "blanket": "M5 5h14a2 2 0 0 1 2 2v2H3V7a2 2 0 0 1 2-2ZM3 9h18v4H3ZM3 13h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM7 9v4M17 13v6",
     "cctv": "M3.5 7.5 16 4l2 6.5-12.5 3.5ZM18 7l3.5-1 .5 2.5-3.3 1M9 13l1 4H5M5 15v5",
+    "suspension": "M12 2v3M12 19v3M4 5h16M4 19h16M6 5l12 2.8-12 2.8 12 2.8-12 2.8 12 2.8",
     "ticket": "M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 11v2M13 17v2",
 }
 FACTS = [
+    ("suspension", "Air suspension", "On both axles, so the ride stays smooth over bumps"),
     ("ac", "AC bus", "On every trip"), ("bed", "22 sleepers", "10 single, 12 double"), ("seat", "24 seats", "On the lower deck"),
     ("washroom", "Washroom", "Clean toilet"), ("plug", "Charging point", "And a reading light"), ("blanket", "Blanket", "And a water bottle"),
     ("cctv", "CCTV", "On board"), ("ticket", "E-ticket", "Pay by UPI or card"),
 ]
+# The ride comfort fact spans the full row, above the others.
+WIDE = ' class="wide"'
 FACTS_HTML = "\n".join(
-    f'        <div><svg class="fact-i" viewBox="0 0 24 24" aria-hidden="true"><path d="{FACT_ICONS[icon]}" /></svg><dt>{dt}</dt><dd>{dd}</dd></div>'
+    f'        <div{WIDE if icon == "suspension" else ""}><svg class="fact-i" viewBox="0 0 24 24" aria-hidden="true"><path d="{FACT_ICONS[icon]}" /></svg><dt>{dt}</dt><dd>{dd}</dd></div>'
     for icon, dt, dd in FACTS)
 
 # Booking-page key: (name, name in the stop table, state, name in Hindi)
@@ -326,7 +330,7 @@ def route_page(a, b):
         (f"How do I book the {A} to {B} bus?",
          "Book online on the booking page, or on WhatsApp with our automated booking assistant at {bot}. It replies at any hour. "
          "To talk to a person, call or WhatsApp {phone}. Pay by UPI or card. The e-ticket is instant."),
-        ("Which type of bus is it?", f"An {BUS_KIND}. {LAYOUT}"),
+        ("Which type of bus is it?", f"An {BUS_KIND}. {LAYOUT} It has air suspension on both axles, so the ride stays smooth over bumps."),
         ("Is there a washroom on the bus?", "Yes. The bus has a clean toilet."),
     ])
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES

@@ -71,6 +71,7 @@ th:last-child, td:last-child { text-align: right; padding-right: 0; white-space:
 
 .facts { display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; border-radius: var(--r); background: var(--mist); padding: 10px 24px; }
 .facts div { padding: 16px 0; }
+.facts .wide { grid-column: 1 / -1; border-bottom: 1px solid rgba(0, 0, 0, .08); }
 .facts dt { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .facts dd { font-size: 14px; color: var(--grey); }
 .fact-i { display: block; width: 28px; height: 28px; margin-bottom: 12px; fill: none; stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
