@@ -25,7 +25,7 @@ FARES = TIMETABLE["fares"]
 SLEEPER_FARES = TIMETABLE.get("sleeper_fares", {})
 
 BUS_KIND = "AC sleeper and seater bus"
-LAYOUT = ("The lower deck has 24 seats, 5 single sleepers and the washroom. "
+LAYOUT = ("The lower deck has 24 seats and 5 single sleepers. "
           "The upper deck has 17 sleepers: 5 single and 12 double, which are two berths side by side.")
 # Line icons on a 24 grid, drawn in the accent colour. Shared with the home page, which copies FACTS_HTML.
 FACT_ICONS = {
@@ -40,7 +40,7 @@ FACT_ICONS = {
 }
 FACTS = [
     ("ac", "AC bus", "On every trip"), ("bed", "22 sleepers", "10 single, 12 double"), ("seat", "24 seats", "On the lower deck"),
-    ("washroom", "Washroom", "On the lower deck"), ("plug", "Charging point", "And a reading light"), ("blanket", "Blanket", "And a water bottle"),
+    ("washroom", "Washroom", "Clean bio-toilet"), ("plug", "Charging point", "And a reading light"), ("blanket", "Blanket", "And a water bottle"),
     ("cctv", "CCTV", "On board"), ("ticket", "E-ticket", "Pay by UPI or card"),
 ]
 FACTS_HTML = "\n".join(
@@ -327,7 +327,7 @@ def route_page(a, b):
          "Book online on the booking page, or on WhatsApp with our automated booking assistant at {bot}. It replies at any hour. "
          "To talk to a person, call or WhatsApp {phone}. Pay by UPI or card. The e-ticket is instant."),
         ("Which type of bus is it?", f"An {BUS_KIND}. {LAYOUT}"),
-        ("Is there a washroom on the bus?", "Yes. The washroom is on the lower deck."),
+        ("Is there a washroom on the bus?", "Yes. The bus has a clean bio-toilet."),
     ])
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES
                    else f'<a class="more" href="{escape(booking_link(b, a))}" data-seats>See seats</a>')
@@ -451,7 +451,7 @@ def train_page(t):
         ("Reaches " + B, f"About {t['arrive']}<small>Next day</small>", f"{there['arrive']}<small>Next day</small>"),
         ("Journey time", t["duration"].capitalize(), there["duration"]),
         ("Your seat or berth", "Often waitlisted<small>General coaches are crowded</small>", "Confirmed when you book<small>Seats and sleeper berths</small>"),
-        ("Washroom", "Yes", "Yes, on the lower deck"),
+        ("Washroom", "Yes", "Yes, a clean bio-toilet"),
         ("Goes via", TRAIN_VIA, stop_text),
         ("Fare", "Sleeper class costs less than the bus<small>Check IRCTC</small>", bus_fare_cell),
     ]
