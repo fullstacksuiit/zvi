@@ -18,7 +18,7 @@
 - Seat fares to Patna: from Simdega ₹800, Gumla ₹700, Lohardaga ₹590, Chatra ₹400, Gayaji ₹240, Jehanabad ₹130.
 - Seat fares from Patna: Jehanabad ₹110, Gayaji ₹210, Chatra ₹390, Lohardaga ₹580, Gumla ₹690, Simdega ₹830, Birmitrapur ₹920, Rourkela ₹1000.
 - The bus: AC sleeper and seater, 46 places. Lower deck: 24 seats and 5 single sleepers. Upper deck: 17 sleepers, 5 single and 12 double (two berths side by side).
-- On board: AC, a clean bio-toilet, charging point, reading light, blanket, water bottle, CCTV. There is no WiFi, no entertainment screen and no snacks.
+- On board: AC, a clean urinal toilet, charging point, reading light, blanket, water bottle, CCTV. There is no WiFi, no entertainment screen and no snacks.
 - Pay online by UPI or card. The e-ticket is instant.
 - Times and fares can change. The booking page shows the current ones for each date.
 - Book online: https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/
@@ -55,7 +55,7 @@
 
 ## Common questions
 - How do I book a bus ticket to Patna? Book online on the booking page, or on WhatsApp with the automated booking assistant at +1 681 239 3370. To talk to a person, call or WhatsApp +91 93370 00323.
-- Is there a sleeper or a washroom on the bus? Yes. The bus has 22 sleeper berths and 24 seats, and a clean bio-toilet.
+- Is there a sleeper or a washroom on the bus? Yes. The bus has 22 sleeper berths and 24 seats, and a clean urinal toilet.
 - Where does the bus stop? Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad and Patna.
 - Which vehicles can I hire? AC and non-AC buses with 20 to 50 seats, sedans and SUVs.
 
