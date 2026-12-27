@@ -571,6 +571,11 @@
   .gallery .slide .haze img { width: 100%; height: 100%; object-fit: cover; filter: blur(36px) brightness(.45) saturate(1.2); }
   .gallery .slide picture:not(.haze) { position: absolute; inset: 68px 0 84px; display: block; }
   .gallery .slide .shot { width: 100%; height: 100%; object-fit: contain; }
+  /* A photo whose shape is close to the screen's fills it edge to edge, cropped around its subject (--focus). Others show whole over the blur. */
+  .gallery .slide.fill picture:not(.haze) { inset: 0; }
+  .gallery .slide.fill .shot { object-fit: cover; object-position: var(--focus, 50% 50%); }
+  .gallery::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); pointer-events: none; }
+  .gallery .slide figcaption { z-index: 2; }
   .gallery .slide.is-on .shot { animation: settle 1.2s var(--ease); }
   @keyframes settle { from { transform: scale(1.03); } }
   .gallery .slide figcaption { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 15px; color: rgba(255, 255, 255, .85); }
@@ -586,6 +591,9 @@
   .gallery .dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
   .gallery .dots button::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: rgba(255, 255, 255, .4); transition: background-color .2s, transform .2s; }
   .gallery .dots button[aria-current]::before { background: #fff; transform: scale(1.25); }
+  /* On a phone the quick-action bar covers the bottom 72px. Touch screens swipe, so the arrows step aside there. */
+  @media (max-width: 759px) { .gallery { height: calc(100svh - 52px - 72px); } }
+  @media (hover: none) { .gallery .arrow { display: none; } }
   @media (min-width: 760px) { .gallery-top { padding: 28px 40px; } .gallery .arrow.prev { left: 32px; } .gallery .arrow.next { right: 32px; } .gallery .slide picture:not(.haze) { inset: 88px 120px 96px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -701,27 +709,27 @@
     <div class="gallery" tabindex="0">
       <figure class="slide is-on" role="group" aria-roledescription="slide" aria-label="1 of 5">
         <picture class="haze"><source type="image/avif" srcset="/photos/fleet.avif" /><img src="/photos/fleet.jpg" alt="" loading="lazy" decoding="async" /></picture>
-        <picture><source type="image/avif" srcset="/photos/fleet.avif" /><img class="shot" src="/photos/fleet.jpg" width="1600" height="1131" alt="Four Zain buses parked side by side under a clear sky" loading="lazy" decoding="async" /></picture>
+        <picture style="--focus: 50% 78%"><source type="image/avif" srcset="/photos/fleet.avif" /><img class="shot" src="/photos/fleet.jpg" width="1600" height="1131" alt="Four Zain buses parked side by side under a clear sky" loading="lazy" decoding="async" /></picture>
         <figcaption>The Zain fleet</figcaption>
       </figure>
       <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5" aria-hidden="true">
         <picture class="haze"><source type="image/avif" srcset="/photos/bus.avif" /><img src="/photos/bus.jpg" alt="" loading="lazy" decoding="async" /></picture>
-        <picture><source type="image/avif" srcset="/photos/bus.avif" /><img class="shot" src="/photos/bus.jpg" width="858" height="1168" alt="The front of the black Zain AC sleeper bus on the road" loading="lazy" decoding="async" /></picture>
+        <picture style="--focus: 50% 35%"><source type="image/avif" srcset="/photos/bus.avif" /><img class="shot" src="/photos/bus.jpg" width="858" height="1168" alt="The front of the black Zain AC sleeper bus on the road" loading="lazy" decoding="async" /></picture>
         <figcaption>The new AC sleeper bus</figcaption>
       </figure>
       <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5" aria-hidden="true">
         <picture class="haze"><source type="image/avif" srcset="/photos/aisle.avif" /><img src="/photos/aisle.jpg" alt="" loading="lazy" decoding="async" /></picture>
-        <picture><source type="image/avif" srcset="/photos/aisle.avif" /><img class="shot" src="/photos/aisle.jpg" width="1280" height="960" alt="The lower deck: rows of seats on one side, curtained sleeper berths on the other, and a lit aisle" loading="lazy" decoding="async" /></picture>
+        <picture style="--focus: 50% 55%"><source type="image/avif" srcset="/photos/aisle.avif" /><img class="shot" src="/photos/aisle.jpg" width="1280" height="960" alt="The lower deck: rows of seats on one side, curtained sleeper berths on the other, and a lit aisle" loading="lazy" decoding="async" /></picture>
         <figcaption>Seats and sleeper berths on the lower deck</figcaption>
       </figure>
       <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5" aria-hidden="true">
         <picture class="haze"><source type="image/avif" srcset="/photos/berth.avif" /><img src="/photos/berth.jpg" alt="" loading="lazy" decoding="async" /></picture>
-        <picture><source type="image/avif" srcset="/photos/berth.avif" /><img class="shot" src="/photos/berth.jpg" width="960" height="1280" alt="A lower sleeper berth with a mattress, a padded backrest and curtains" loading="lazy" decoding="async" /></picture>
+        <picture style="--focus: 62% 60%"><source type="image/avif" srcset="/photos/berth.avif" /><img class="shot" src="/photos/berth.jpg" width="960" height="1280" alt="A lower sleeper berth with a mattress, a padded backrest and curtains" loading="lazy" decoding="async" /></picture>
         <figcaption>A sleeper berth, with curtains</figcaption>
       </figure>
       <figure class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5" aria-hidden="true">
         <picture class="haze"><source type="image/avif" srcset="/photos/washroom.avif" /><img src="/photos/washroom.jpg" alt="" loading="lazy" decoding="async" /></picture>
-        <picture><source type="image/avif" srcset="/photos/washroom.avif" /><img class="shot" src="/photos/washroom.jpg" width="1200" height="1120" alt="The bus washroom with a toilet, a wash basin and a soap dispenser" loading="lazy" decoding="async" /></picture>
+        <picture style="--focus: 40% 62%"><source type="image/avif" srcset="/photos/washroom.avif" /><img class="shot" src="/photos/washroom.jpg" width="1200" height="1120" alt="The bus washroom with a toilet, a wash basin and a soap dispenser" loading="lazy" decoding="async" /></picture>
         <figcaption>The washroom on the lower deck</figcaption>
       </figure>
       <div class="gallery-top"><h2 class="title">See the bus.</h2><p class="count" aria-live="polite"><span>1</span> / 5</p></div>
@@ -979,6 +987,16 @@
         slides[i].querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
       });
     }
+    // Decide per photo and per screen: fill the screen when cropping would cut 30% of the photo or less, else show it whole.
+    function fit() {
+      var screen = stage.clientWidth / stage.clientHeight;
+      slides.forEach(function (slide) {
+        var img = slide.querySelector(".shot"), ratio = (img.getAttribute("width") / img.getAttribute("height")) / screen;
+        slide.classList.toggle("fill", 1 - Math.min(ratio, 1 / ratio) <= .3);
+      });
+    }
+    fit();
+    addEventListener("resize", fit);
     stage.querySelector(".prev").addEventListener("click", function () { show(current - 1); });
     stage.querySelector(".next").addEventListener("click", function () { show(current + 1); });
     dots.forEach(function (dot, i) { dot.addEventListener("click", function () { show(i); }); });
