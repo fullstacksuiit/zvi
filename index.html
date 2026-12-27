@@ -591,9 +591,13 @@
   .gallery .dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
   .gallery .dots button::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: rgba(255, 255, 255, .4); transition: background-color .2s, transform .2s; }
   .gallery .dots button[aria-current]::before { background: #fff; transform: scale(1.25); }
-  /* On a phone the quick-action bar covers the bottom 72px. Touch screens swipe, so the arrows step aside there. */
-  @media (max-width: 759px) { .gallery { height: calc(100svh - 52px - 72px); } }
-  @media (hover: none) { .gallery .arrow { display: none; } }
+  /* On a phone the quick-action bar covers the bottom 72px, and smaller arrows leave more of the photo in view. Swipe works too. */
+  @media (max-width: 759px) {
+    .gallery { height: calc(100svh - 52px - 72px); }
+    .gallery .arrow { width: 42px; height: 42px; margin-top: -21px; background: rgba(0, 0, 0, .35); }
+    .gallery .arrow.prev { left: 10px; } .gallery .arrow.next { right: 10px; }
+    .gallery .arrow svg { width: 20px; height: 20px; }
+  }
   @media (min-width: 760px) { .gallery-top { padding: 28px 40px; } .gallery .arrow.prev { left: 32px; } .gallery .arrow.next { right: 32px; } .gallery .slide picture:not(.haze) { inset: 88px 120px 96px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
