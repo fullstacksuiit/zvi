@@ -387,6 +387,22 @@
     .hero .find > .field { text-align: center; }
     .hero .find > .field input, .hero .find > .field input::-webkit-date-and-time-value { text-align: center; }
   }
+  /* The town picker: on a mouse and keyboard, a menu that groups the stops by state, in route order. Touch screens keep the phone's own picker. */
+  .pick { display: block; width: 100%; min-height: 28px; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #f5f5f7; font: 600 17px/1.3 var(--font); letter-spacing: -.02em; text-align: left; cursor: pointer; }
+  .picks .hero .pair select { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .hero .find.open { z-index: 5; }
+  .towns { position: absolute; left: 6px; top: calc(100% + 10px); z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: min(520px, calc(100% - 12px)); padding: 10px; border-radius: 22px; background: linear-gradient(180deg, #2c2c30, #18181b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 60px -10px rgba(0, 0, 0, .9); opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: 20% 0; visibility: hidden; transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s .18s; }
+  .towns:focus { outline: none; }
+  .towns.show { opacity: 1; transform: none; visibility: visible; transition: opacity .22s var(--ease), transform .22s var(--ease); }
+  .towns [role="group"] { display: grid; align-content: start; gap: 2px; }
+  .towns h3 { margin: 4px 12px 6px; color: rgba(235, 235, 245, .45); font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; }
+  .towns [role="option"] { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; color: #f5f5f7; font: 500 15px var(--font); cursor: pointer; }
+  .towns [role="option"]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4); }
+  .towns [role="option"].on { background: rgba(255, 255, 255, .1); }
+  .towns [aria-selected="true"] { color: var(--gold-lit); font-weight: 600; }
+  .towns [aria-selected="true"]::before { background: var(--gold); box-shadow: 0 0 8px rgba(227, 201, 127, .8); }
+  .towns [aria-disabled="true"] { color: rgba(235, 235, 245, .3); cursor: default; }
+  .towns [aria-disabled="true"]::before { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .15); }
   .hero .swap { background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 1px rgba(255, 255, 255, .16), 0 2px 10px rgba(0, 0, 0, .4); }
   .hero .swap svg { stroke: var(--gold); }
   /* The search button: a round gold light with a slow ring that asks for the tap. */
@@ -947,6 +963,106 @@
       var keep = from.value; from.value = to.value; to.value = keep; check(); this.classList.toggle("turn");
     });
     form.addEventListener("submit", toBooking);
+
+    // On a mouse and keyboard, From and To open a menu of the stops grouped by state. The selects stay, so the form and the phone picker work as before.
+    var STATES = [["Odisha", ["ROURKELA", "BIRMITRAPUR"]], ["Jharkhand", ["SIMDEGA", "GUMLA", "LOHARDEGA", "CHATRA"]], ["Bihar", ["GAYA JI", "JEHANABAD", "PATNA"]]];
+    var pickers = [];
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.documentElement.classList.add("picks");
+      [from, to].forEach(function (select) {
+        var other = select === from ? to : from, field = select.parentNode, id = "towns-" + select.name;
+        var button = document.createElement("button");
+        button.type = "button"; button.className = "pick";
+        button.setAttribute("aria-haspopup", "listbox"); button.setAttribute("aria-expanded", "false"); button.setAttribute("aria-controls", id);
+        select.tabIndex = -1;
+        field.insertBefore(button, select);
+        var list = document.createElement("div");
+        list.className = "towns"; list.id = id; list.tabIndex = -1;
+        list.setAttribute("role", "listbox"); list.setAttribute("aria-label", select.name === "from" ? "From" : "To");
+        STATES.forEach(function (state) {
+          var group = document.createElement("div"), head = document.createElement("h3");
+          group.setAttribute("role", "group"); head.id = id + "-" + state[0]; head.textContent = state[0];
+          group.setAttribute("aria-labelledby", head.id); group.appendChild(head);
+          state[1].forEach(function (value) {
+            var option = document.createElement("div");
+            option.setAttribute("role", "option"); option.id = id + "-" + value.replace(" ", "-"); option.dataset.value = value;
+            option.textContent = select.querySelector('option[value="' + value + '"]').textContent;
+            group.appendChild(option);
+          });
+          list.appendChild(group);
+        });
+        form.appendChild(list);
+        var options = [].slice.call(list.querySelectorAll('[role="option"]')), active = 0;
+        function usable(o) { return o.dataset.value !== other.value; }
+        function mark(i) {
+          active = i;
+          options.forEach(function (o, k) { o.classList.toggle("on", k === i); });
+          list.setAttribute("aria-activedescendant", options[i].id);
+        }
+        function step(by) { var i = active; do { i = (i + by + options.length) % options.length; } while (!usable(options[i])); mark(i); }
+        function sync() {
+          button.textContent = select.options[select.selectedIndex].textContent;
+          options.forEach(function (o) {
+            o.setAttribute("aria-selected", String(o.dataset.value === select.value));
+            o.setAttribute("aria-disabled", String(!usable(o)));
+          });
+        }
+        function open() {
+          pickers.forEach(function (p) { if (p.close !== close) p.close(); });
+          sync(); form.classList.add("open"); list.classList.add("show"); button.setAttribute("aria-expanded", "true");
+          mark(options.findIndex(function (o) { return o.dataset.value === select.value; }));
+          list.focus();
+        }
+        function close(keepFocus) {
+          if (button.getAttribute("aria-expanded") !== "true") return;
+          form.classList.remove("open"); list.classList.remove("show"); button.setAttribute("aria-expanded", "false");
+          if (keepFocus) button.focus();
+        }
+        function choose(i) {
+          if (!usable(options[i])) return;
+          select.value = options[i].dataset.value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          pickers.forEach(function (p) { p.sync(); });
+          close(true);
+        }
+        button.addEventListener("click", function () { button.getAttribute("aria-expanded") === "true" ? close(true) : open(); });
+        button.addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); } });
+        list.addEventListener("click", function (e) { var o = e.target.closest('[role="option"]'); if (o) choose(options.indexOf(o)); });
+        list.addEventListener("mousemove", function (e) { var o = e.target.closest('[role="option"]'); if (o && usable(o)) mark(options.indexOf(o)); });
+        list.addEventListener("keydown", function (e) {
+          var k = e.key;
+          if (k === "ArrowDown") step(1);
+          else if (k === "ArrowUp") step(-1);
+          // Left and Right jump to the next state's first usable stop.
+          else if (k === "ArrowRight" || k === "ArrowLeft") {
+            var groups = [].slice.call(list.children), g = groups.indexOf(options[active].parentNode), by = k === "ArrowRight" ? 1 : -1;
+            for (var n = 1; n < groups.length; n++) {
+              var hit = [].slice.call(groups[(g + by * n + groups.length) % groups.length].querySelectorAll('[role="option"]')).filter(usable)[0];
+              if (hit) { mark(options.indexOf(hit)); break; }
+            }
+          }
+          else if (k === "Home") { active = options.length - 1; step(1); }
+          else if (k === "End") { active = 0; step(-1); }
+          else if (k === "Enter" || k === " ") choose(active);
+          else if (k === "Escape") close(true);
+          else if (k === "Tab") { close(false); return; }
+          // A letter jumps to the next town that starts with it.
+          else if (k.length === 1 && /\S/.test(k)) {
+            for (var m = 1; m <= options.length; m++) {
+              var c = options[(active + m) % options.length];
+              if (usable(c) && c.textContent.toLowerCase().indexOf(k.toLowerCase()) === 0) { mark(options.indexOf(c)); break; }
+            }
+          }
+          else return;
+          e.preventDefault();
+        });
+        list.addEventListener("focusout", function (e) { if (!list.contains(e.relatedTarget) && e.relatedTarget !== button) close(false); });
+        pickers.push({ sync: sync, close: close });
+        sync();
+      });
+      document.addEventListener("pointerdown", function (e) { if (!e.target.closest(".pick, .towns")) pickers.forEach(function (p) { p.close(false); }); });
+      form.querySelector(".swap").addEventListener("click", function () { pickers.forEach(function (p) { p.sync(); }); });
+    }
 
     // "Book on WhatsApp" carries the chosen trip, so the first message already says what the passenger wants.
     var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
