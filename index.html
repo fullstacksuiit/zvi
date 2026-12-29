@@ -24,9 +24,10 @@
 <meta property="og:description" content="Zain bus: daily AC sleeper and seater bus from Rourkela to Patna. Leaves 5:30 PM, arrives 6:45 AM. Seats ₹1000, sleepers from ₹1200. Book online or on WhatsApp. Bus and car hire in Rourkela." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://zainventures.in/" />
-<meta property="og:image" content="https://zainventures.in/bus.jpg" />
+<meta property="og:image" content="https://zainventures.in/og.jpg" />
 <meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="848" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Zain bus driving the night route from Rourkela to Patna on a map" />
 <meta property="og:locale" content="en_IN" />
 <meta property="og:site_name" content="Zain Ventures India" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -386,6 +387,8 @@
     .hero .pair .field select { text-align: center; text-align-last: center; }
     .hero .find > .field { text-align: center; }
     .hero .find > .field input, .hero .find > .field input::-webkit-date-and-time-value { text-align: center; }
+    .hero .field.day { grid-template-columns: 1fr; }
+    .hero .field.day .quick { grid-row: 3; grid-column: 1; justify-content: center; margin-top: 8px; }
   }
   /* The town picker: on a mouse and keyboard, a menu that groups the stops by state, in route order. Touch screens keep the phone's own picker. */
   .pick { display: block; width: 100%; min-height: 28px; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #f5f5f7; font: 600 17px/1.3 var(--font); letter-spacing: -.02em; text-align: left; cursor: pointer; }
@@ -403,6 +406,15 @@
   .towns [aria-selected="true"]::before { background: var(--gold); box-shadow: 0 0 8px rgba(227, 201, 127, .8); }
   .towns [aria-disabled="true"] { color: rgba(235, 235, 245, .3); cursor: default; }
   .towns [aria-disabled="true"]::before { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .15); }
+  /* Today and Tomorrow sit beside the date label, for a one-tap pick. */
+  .field.day { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; }
+  .field.day > span:first-child { grid-row: 1; grid-column: 1; }
+  .field.day input { grid-row: 2; grid-column: 1 / -1; }
+  .field.day .quick { grid-row: 1; grid-column: 2; display: flex; justify-content: flex-end; gap: 4px; }
+  .quick button { padding: 2px 8px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); color: rgba(235, 235, 245, .75); font: 600 11px/1.5 var(--font); cursor: pointer; transition: background-color .2s, color .2s; }
+  .quick button:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+  .quick button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+  .quick button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .hero .swap { background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 1px rgba(255, 255, 255, .16), 0 2px 10px rgba(0, 0, 0, .4); }
   .hero .swap svg { stroke: var(--gold); }
   /* The search button: a round gold light with a slow ring that asks for the tap. */
@@ -415,7 +427,7 @@
   .go:active { transform: scale(.94); }
   .go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   @media (min-width: 760px) {
-    .hero .find { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) auto; border-radius: 999px; }
+    .hero .find { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.25fr) auto; border-radius: 999px; }
     .hero .pair { grid-column: auto; border-bottom: 0; border-right: 1px solid rgba(255, 255, 255, .14); }
     .hero .field { border-radius: 999px; padding: 10px 20px 9px; }
   }
@@ -682,7 +694,7 @@
             <label class="field"><span>To</span><select name="to"><option value="ROURKELA">Rourkela</option><option value="BIRMITRAPUR">Birmitrapur</option><option value="SIMDEGA">Simdega</option><option value="GUMLA">Gumla</option><option value="LOHARDEGA">Lohardaga</option><option value="CHATRA">Chatra</option><option value="GAYA JI">Gayaji</option><option value="JEHANABAD">Jehanabad</option><option value="PATNA" selected>Patna</option></select></label>
             <button class="swap" type="button" aria-label="Swap from and to"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1d1d1f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" /></svg></button>
           </div>
-          <label class="field"><span>Date</span><input type="date" name="date" required /></label>
+          <label class="field day"><span>Date</span><input type="date" name="date" required /><span class="quick"><button type="button" data-day="0" aria-pressed="true">Today</button><button type="button" data-day="1" aria-pressed="false">Tomorrow</button></span></label>
           <button class="go" type="submit" aria-label="Find buses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg><span>Search</span></button>
         </form>
         <div class="cta up" style="--i:4">
@@ -812,7 +824,7 @@
     <div><strong>Zain Ventures India (Zain bus)</strong>Rourkela, Odisha 769001<br /><a class="map-link" href="https://www.google.com/maps?cid=4369737631760114957" rel="noopener">Find us on Google Maps</a></div>
     <div><strong>Contact</strong><span class="reach"><a href="tel:+919337000323">+91 93370 00323</a><a class="ico" href="tel:+919337000323" aria-label="Call +91 93370 00323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg></a><a class="ico" href="https://wa.me/919337000323" aria-label="WhatsApp +91 93370 00323"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg></a></span><a href="mailto:zainventures@outlook.com">zainventures@outlook.com</a></div>
     <div class="app-install" data-install hidden><strong>App</strong><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Install the app</button></div>
-    <div class="routes"><strong>Routes</strong><a href="/rourkela-to-patna-bus/">Rourkela to Patna</a><a href="/patna-to-rourkela-bus/">Patna to Rourkela</a><a href="/rourkela-to-gaya-bus/">Rourkela to Gaya</a><a href="/gaya-to-rourkela-bus/">Gaya to Rourkela</a><a href="/rourkela-to-gumla-bus/">Rourkela to Gumla</a><a href="/gumla-to-patna-bus/">Gumla to Patna</a><a href="/patna-to-gumla-bus/">Patna to Gumla</a><a href="/simdega-to-patna-bus/">Simdega to Patna</a><a href="/lohardaga-to-patna-bus/">Lohardaga to Patna</a><a href="/chatra-to-patna-bus/">Chatra to Patna</a><a href="/bus-hire-rourkela/">Bus hire</a><a href="/car-hire-rourkela/">Car hire</a></div>
+    <div class="routes"><strong>Routes</strong><a href="/rourkela-to-patna-bus/">Rourkela to Patna</a><a href="/patna-to-rourkela-bus/">Patna to Rourkela</a><a href="/birmitrapur-to-patna-bus/">Birmitrapur to Patna</a><a href="/patna-to-birmitrapur-bus/">Patna to Birmitrapur</a><a href="/birmitrapur-to-rourkela-bus/">Birmitrapur to Rourkela</a><a href="/simdega-to-patna-bus/">Simdega to Patna</a><a href="/patna-to-simdega-bus/">Patna to Simdega</a><a href="/simdega-to-rourkela-bus/">Simdega to Rourkela</a><a href="/gumla-to-patna-bus/">Gumla to Patna</a><a href="/patna-to-gumla-bus/">Patna to Gumla</a><a href="/gumla-to-rourkela-bus/">Gumla to Rourkela</a><a href="/rourkela-to-gumla-bus/">Rourkela to Gumla</a><a href="/lohardaga-to-patna-bus/">Lohardaga to Patna</a><a href="/patna-to-lohardaga-bus/">Patna to Lohardaga</a><a href="/lohardaga-to-rourkela-bus/">Lohardaga to Rourkela</a><a href="/rourkela-to-lohardaga-bus/">Rourkela to Lohardaga</a><a href="/chatra-to-patna-bus/">Chatra to Patna</a><a href="/patna-to-chatra-bus/">Patna to Chatra</a><a href="/chatra-to-rourkela-bus/">Chatra to Rourkela</a><a href="/rourkela-to-chatra-bus/">Rourkela to Chatra</a><a href="/gaya-to-patna-bus/">Gaya to Patna</a><a href="/patna-to-gaya-bus/">Patna to Gaya</a><a href="/gaya-to-rourkela-bus/">Gaya to Rourkela</a><a href="/rourkela-to-gaya-bus/">Rourkela to Gaya</a><a href="/jehanabad-to-patna-bus/">Jehanabad to Patna</a><a href="/patna-to-jehanabad-bus/">Patna to Jehanabad</a><a href="/jehanabad-to-rourkela-bus/">Jehanabad to Rourkela</a><a href="/rourkela-to-jehanabad-bus/">Rourkela to Jehanabad</a><a href="/bus-hire-rourkela/">Bus hire</a><a href="/car-hire-rourkela/">Car hire</a></div>
     <div class="legal"><span>© 2026 Zain Ventures India · Made by <a href="https://strix.co.in" rel="noopener">Strix</a></span></div>
   </div>
 </footer>
@@ -956,6 +968,14 @@
     date.addEventListener("blur", function () { keepDateValid(); fillWhatsApp(); });
     // A date picker can set the value without focus on the field. Check at once in that case.
     date.addEventListener("change", function () { if (document.activeElement !== date) keepDateValid(); });
+    // Today and Tomorrow set the date in one tap. The pressed one is gold while the date matches it.
+    var quickDays = [].slice.call(form.querySelectorAll("[data-day]"));
+    function dayFromToday(n) { var d = new Date(todayInIndia() + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+    function markDay() { quickDays.forEach(function (b) { b.setAttribute("aria-pressed", String(date.value === dayFromToday(+b.dataset.day))); }); }
+    quickDays.forEach(function (b) {
+      b.addEventListener("click", function () { date.value = dayFromToday(+b.dataset.day); markDay(); fillWhatsApp(); });
+    });
+    ["change", "input", "blur"].forEach(function (type) { date.addEventListener(type, markDay); });
     function toBooking() { document.getElementById("book").scrollIntoView({ behavior: "smooth" }); }
     function check() { to.setCustomValidity(from.value === to.value ? "Choose two different towns." : ""); }
     from.addEventListener("change", check); to.addEventListener("change", check);

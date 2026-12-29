@@ -64,11 +64,11 @@ TOWNS = {
     "PATNA": ("Patna", "Patna", "Bihar", "पटना"),
 }
 
-ROUTE_PAGES = [
-    ("ROURKELA", "PATNA"), ("PATNA", "ROURKELA"),
-    ("ROURKELA", "GAYA JI"), ("GAYA JI", "ROURKELA"),
-    ("ROURKELA", "GUMLA"), ("GUMLA", "PATNA"), ("PATNA", "GUMLA"),
-    ("SIMDEGA", "PATNA"), ("LOHARDEGA", "PATNA"), ("CHATRA", "PATNA"),
+# Every stop to and from each end of the route, where the booking page sells that trip.
+ROUTE_PAGES = [("ROURKELA", "PATNA"), ("PATNA", "ROURKELA")] + [
+    pair for town in STOPS[1:-1]
+    for pair in ((town, "PATNA"), ("PATNA", town), (town, "ROURKELA"), ("ROURKELA", town))
+    if f"{pair[0]}>{pair[1]}" in FARES
 ]
 
 HIRE_PAGES = [
@@ -162,7 +162,7 @@ def trip(a, b):
     hours, mins = divmod(total, 60)
     return {
         "rows": rows, "leave": rows[0][1], "arrive": rows[-1][1], "next_day": rows[-1][2] > 0,
-        "duration": f"{hours}h {mins}m" if mins else f"{hours}h", "fare": FARES[f"{a}>{b}"],
+        "duration": f"{hours}h {mins}m" if mins else f"{hours}h", "fare": FARES.get(f"{a}>{b}"),
     }
 
 
@@ -209,7 +209,12 @@ def offers(a, b, url):
     return [{"@type": "Offer", "name": label, "price": str(price), "priceCurrency": "INR", "url": url} for label, price in items]
 
 
-def page(path, title, description, json_ld, nav_book, body, bar):
+# The share preview: the night route map for trips, the fleet photo for hire. (file, width, height, alt text)
+ROUTE_SHARE = ("og.jpg", 1200, 630, "The Zain bus driving the night route from Rourkela to Patna on a map")
+HIRE_SHARE = ("bus.jpg", 1200, 848, "Four Zain buses parked side by side")
+
+
+def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHARE):
     url = f"{SITE}/{path}/"
     graph = json.dumps({"@context": "https://schema.org", "@graph": json_ld}, ensure_ascii=False, indent=1)
     return f"""<!DOCTYPE html>
@@ -230,7 +235,10 @@ def page(path, title, description, json_ld, nav_book, body, bar):
 <meta property="og:description" content="{escape(description)}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{url}" />
-<meta property="og:image" content="{SITE}/bus.jpg" />
+<meta property="og:image" content="{SITE}/{share[0]}" />
+<meta property="og:image:width" content="{share[1]}" />
+<meta property="og:image:height" content="{share[2]}" />
+<meta property="og:image:alt" content="{share[3]}" />
 <meta property="og:locale" content="en_IN" />
 <meta property="og:site_name" content="Zain Ventures India" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -333,8 +341,12 @@ def route_page(a, b):
         ("Which type of bus is it?", f"An {BUS_KIND}. {LAYOUT} It has air suspension on both axles, so the ride stays smooth over bumps."),
         ("Is there a washroom on the bus?", "Yes. The bus has a clean toilet."),
     ])
+    # Rourkela to Birmitrapur and Rourkela to Simdega are not sold online, so their return trip has no fare and no booking link.
+    sold_back = f"{b}>{a}" in FARES
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES
-                   else f'<a class="more" href="{escape(booking_link(b, a))}" data-seats>See seats</a>')
+                   else f'<a class="more" href="{escape(booking_link(b, a))}" data-seats>See seats</a>' if sold_back
+                   else f'<a class="more" href="tel:{PHONE}">Call {PHONE_TEXT}</a>')
+    back_fare = fare_text(b, a) if sold_back else "This trip is not sold online. Call us to ask about it."
     back_arrive = f"{back['arrive']} the next day" if back["next_day"] else back["arrive"]
     hindi_next = "अगले दिन " if there["next_day"] else ""
 
@@ -380,7 +392,7 @@ def route_page(a, b):
   <section>
     <div class="wrap">
       <h2>The return trip</h2>
-      <p>The bus from {B} to {A} leaves at {back['leave']} and arrives at {back_arrive}. {fare_text(b, a)}</p>
+      <p>The bus from {B} to {A} leaves at {back['leave']} and arrives at {back_arrive}. {back_fare}</p>
       {return_link}
     </div>
   </section>
@@ -645,7 +657,7 @@ def hire_page(h):
     nav_book = f'<a class="pill" href="tel:{PHONE}">Call</a>'
     bar = (f'<a class="pill" href="tel:{PHONE}">Call for a price</a>\n'
            f'  <a class="ghost" href="{wa}" aria-label="WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
-    return path, page(path, h["title"], h["description"], json_ld, nav_book, body, bar)
+    return path, page(path, h["title"], h["description"], json_ld, nav_book, body, bar, HIRE_SHARE)
 
 
 def sitemap(paths):
