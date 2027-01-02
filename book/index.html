@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/pages.css" />
 <link rel="stylesheet" href="/book.css" />
 <link rel="preconnect" href="https://fleetmanager.pythonanywhere.com" crossorigin />
+<link rel="preload" href="https://fleetmanager.pythonanywhere.com/static/js/seat-map.js" as="script" />
 <meta property="og:title" content="Book Rourkela to Patna Bus Tickets Online | Zain Bus" />
 <meta property="og:description" content="Book Zain AC sleeper bus tickets between Rourkela, Gaya and Patna. Choose your day and seat, pay by UPI or card, and get your e-ticket at once." />
 <meta property="og:type" content="website" />
@@ -142,6 +143,7 @@
   <a class="wa" href="https://wa.me/16812393370?text=Hi%2C%20I%20want%20to%20book%20a%20ticket."><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>WhatsApp</a>
   <a class="wa" href="tel:+919337000323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg>Call</a>
 </nav>
+<template id="drive"><div class="drive" aria-hidden="true"><i class="dawn"></i><i class="stars"></i><i class="road"></i><div class="lane"><svg viewBox="-32 -14 64 28" width="96" height="42"><g transform="rotate(90)"><path class="beam" d="M-9.5 -30-26 -92H26L9.5 -30Z" fill="url(#beam)" /><rect x="-13.5" y="-25" width="2.5" height="5" rx="1.2" fill="#2a2c31" /><rect x="11" y="-25" width="2.5" height="5" rx="1.2" fill="#2a2c31" /><rect x="-11" y="-30" width="22" height="60" rx="5.5" fill="#17181c" stroke="#fff" stroke-opacity=".3" stroke-width=".7" /><path d="M-8.6 -27.5h17.2a1.5 1.5 0 0 1 1.4 2l-1.6 5.5H-8.6l-1.4-5.5a1.5 1.5 0 0 1 1.4-2Z" fill="#46505f" /><rect x="-5.5" y="-18" width="11" height="6" rx="1.4" fill="#2e3035" stroke="#4a4d55" stroke-width=".5" /><text transform="translate(0 6) rotate(-90)" text-anchor="middle" dominant-baseline="central" fill="#d2b673" font-size="10" font-weight="700" letter-spacing="1.5">ZAIN</text><path d="M-8.4 -17V25M8.4 -17V25" stroke="#d2b673" stroke-opacity=".75" stroke-width=".8" fill="none" /><rect x="-9.4" y="-31" width="5" height="2" rx="1" fill="#fffbe8" /><rect x="4.4" y="-31" width="5" height="2" rx="1" fill="#fffbe8" /><rect x="-9.6" y="28.4" width="4" height="1.5" rx=".7" fill="#ff5a4d" /><rect x="5.6" y="28.4" width="4" height="1.5" rx=".7" fill="#ff5a4d" /></g><defs><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".75" /><stop offset="1" stop-color="#fff3c4" stop-opacity="0" /></linearGradient></defs></svg></div><svg class="tick" viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="21" /><path pathLength="1" d="m13 22.5 6.2 6.2L31.5 16" /></svg></div></template>
 <script type="application/json" id="towns">{"ROURKELA": "Rourkela", "BIRMITRAPUR": "Birmitrapur", "SIMDEGA": "Simdega", "GUMLA": "Gumla", "LOHARDEGA": "Lohardaga", "CHATRA": "Chatra", "GAYA JI": "Gaya", "JEHANABAD": "Jehanabad", "PATNA": "Patna"}</script>
 <script src="/book.js" defer></script>
 <script src="/app.js" defer></script>

@@ -142,6 +142,13 @@
 
   // The day in the address and on the buttons is the day the rider boards. The API counts by the day the
   // bus starts, which is one day earlier for stops after midnight.
+  const firstReads = {};   // the first read of a trip, with no date, starts together with stops/ to save a wait
+  function firstBuses(pair) {
+    const name = pair.from + ">" + pair.to, read = firstReads[name] || call("buses/" + query(pair));
+    delete firstReads[name];
+    return read;
+  }
+
   let searches = 0;
   async function search(day) {
     const mine = ++searches, pair = { from: from.value, to: to.value }, name = pair.from + ">" + pair.to;
@@ -154,7 +161,7 @@
     add($("buses"), "p", "Looking for buses…", { class: "quiet" });
     try {
       if (!(name in shifts)) {
-        const first = await call("buses/" + query(pair));
+        const first = await firstBuses(pair);
         shifts[name] = first.buses.length ? daysBetween(first.date, indiaDay(first.buses[0].departure)) : 0;
         if (mine !== searches) return;
         if (!day || !first.date) return drawDay(first, shifts[name], day);
@@ -343,14 +350,7 @@
   }
   promo.addEventListener("change", checkPromo);
   phone.addEventListener("input", () => phone.setCustomValidity(""));
-  phone.addEventListener("change", async () => {
-    if (promo.value.trim()) checkPromo();   // some codes are only for chosen numbers
-    if (rider.value || !/^[6-9]\d{9}$/.test(phoneDigits())) return;
-    try {
-      const known = await call("passenger/", { body: { phone: phoneDigits() } });
-      if (!rider.value) rider.value = known.name;
-    } catch { /* the rider types the name */ }
-  });
+  phone.addEventListener("change", () => { if (promo.value.trim()) checkPromo(); });   // some codes are only for chosen numbers
 
   // ---- Step 4: book and pay ---------------------------------------------------
 
@@ -393,7 +393,7 @@
       key = { of: "", value: "" };
       keep(ticket);   // before the payment, which leaves this page
       map.stop();
-      showTicket(ticket);
+      showTicket(ticket, { justBooked: true });
       if (ticket.payment) await pay(ticket).catch(say);
     } catch (error) {
       if (error.code === "key_used") key = { of: "", value: "" };
@@ -426,13 +426,18 @@
   const WORDS = { held: "Pay to finish your booking", confirmed: "You are booked", expired: "The time to pay ran out", cancelled: "This ticket is cancelled" };
 
   let following = 0;
-  function showTicket(ticket) {
+  function showTicket(ticket, { justBooked = false } = {}) {
     following++;
     if (step !== "ticket") go("ticket", { push: step === "seats" });
     const token = ticket.token || kept().token, path = `bookings/${ticket.pnr}/`, box = $("ticket");
     $("ticket-title").textContent = WORDS[ticket.status] || ticket.status;
     box.replaceChildren();
-    const card = add(box, "div", "", { class: "leg" }), top = add(card, "div", "", { class: "pnr" });
+    const card = add(box, "div", "", { class: "leg" });
+    if (ticket.status === "confirmed") {
+      card.append($("drive").content.cloneNode(true));
+      if (justBooked) card.firstElementChild.classList.add("play");
+    }
+    const top = add(card, "div", "", { class: "pnr" });
     add(top, "span", "PNR");
     add(top, "b", ticket.pnr);
     clockRow(card, ticket);
@@ -483,7 +488,7 @@
   async function follow(pnr, token, tries) {
     for (;;) {
       const ticket = await call(`bookings/${pnr}/`, { token });
-      showTicket({ ...ticket, token });
+      showTicket({ ...ticket, token }, { justBooked: true });
       const mine = following;
       if (ticket.status !== "held" || tries-- <= 0) return;
       $("ticket-title").textContent = "We are checking your payment";
@@ -533,7 +538,11 @@
   function currentDay() { return new URLSearchParams(location.search).get("date") || ""; }
 
   async function start() {
-    const ask = new URLSearchParams(location.search);
+    const ask = new URLSearchParams(location.search), pair = { from: ask.get("from"), to: ask.get("to") };
+    if (pair.from && pair.to) {
+      const read = firstReads[pair.from + ">" + pair.to] = call("buses/" + query(pair));
+      read.catch(() => { /* search() shows the error */ });
+    }
     try {
       ({ stops } = await call("stops/"));
     } catch {
@@ -555,9 +564,10 @@
   const back = new URLSearchParams(location.hash.slice(1)), backPnr = back.get("pnr");
   if (backPnr) {
     history.replaceState(null, "", location.pathname + location.search);   // the token leaves the address bar at once
-    const saved = kept(), token = back.get("token") || (saved && saved.pnr === backPnr ? saved.token : "");
-    if (token) {
-      keep({ pnr: backPnr, token });
+    const saved = kept();
+    // Only the ticket this phone booked. A link from someone else could open their unpaid ticket for this rider to pay.
+    if (saved && saved.pnr === backPnr) {
+      const { token } = saved;
       $("ticket-title").textContent = "Loading your ticket…";
       go("ticket", { focus: false });
       follow(backPnr, token, back.get("status") === "checking" ? 40 : 0).then(() => {

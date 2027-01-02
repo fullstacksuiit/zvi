@@ -100,6 +100,32 @@ button:disabled { opacity: .5; cursor: default; }
 .kept { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin-top: 20px; padding: 10px 20px; border: 1px solid var(--gold-deep); border-radius: 18px; background: none; text-align: left; font-weight: 500; }
 .kept::after { content: "›"; color: var(--gold-deep); font-size: 1.4em; line-height: 1; }
 
+/* A booked ticket: the bus drives through the night and arrives at dawn. The rules show the end of the
+   trip. .play adds the trip itself, once, right after the booking. Only transform and opacity move. */
+.drive { position: relative; height: 128px; margin: -24px -20px 20px; overflow: hidden; border-radius: var(--r) var(--r) 0 0; background: linear-gradient(#0b1026, #1b2547); }
+.drive > i { position: absolute; inset: 0; }
+.drive .dawn { background: radial-gradient(80% 120% at 92% 100%, #fff1c9, #f3c983 32%, #c98f6e 60%, #5d5a86); }
+.drive .stars { opacity: 0; background: radial-gradient(circle at 23px 18px, rgba(255, 255, 255, 1) 1.1px, transparent 1.7px) 0 0 / 97px 149px, radial-gradient(circle at 61px 74px, rgba(255, 255, 255, 0.7) 0.8px, transparent 1.4px) 0 0 / 131px 103px, radial-gradient(circle at 88px 33px, rgba(255, 255, 255, 0.85) 1px, transparent 1.6px) 0 0 / 173px 127px, radial-gradient(circle at 12px 96px, rgba(255, 255, 255, 0.6) 0.7px, transparent 1.3px) 0 0 / 83px 139px, radial-gradient(circle at 140px 52px, rgba(255, 255, 255, 0.9) 1.2px, transparent 1.8px) 0 0 / 211px 163px, radial-gradient(circle at 49px 9px, rgba(255, 255, 255, 0.7) 0.7px, transparent 1.3px) 0 0 / 113px 89px; }
+.drive .road { inset: auto 0 41px; height: 2px; background: linear-gradient(90deg, transparent, #f6e3a8 12%); transform-origin: left; }
+.drive .lane { position: absolute; inset: auto 84px 21px 0; display: flex; justify-content: flex-end; }
+.drive .lane svg { overflow: visible; }
+.drive .beam { opacity: 0; }
+.drive .tick { position: absolute; right: 20px; bottom: 20px; }
+.drive .tick circle { fill: var(--white); }
+.drive .tick path { fill: none; stroke: var(--gold-deep); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.play .dawn { animation: appear 1s 1.5s ease-in-out both; }
+.play .stars { animation: appear 1s 1.5s ease-in-out reverse both; }
+.play .road { animation: road 2.2s cubic-bezier(.45, .05, .25, 1) both; }
+.play .lane { animation: lane 2.2s cubic-bezier(.45, .05, .25, 1) both; }
+.play .beam { animation: appear .7s 1.9s reverse both; }
+.play .tick { animation: pop .5s 2.1s cubic-bezier(.3, 1.5, .5, 1) both; }
+.play .tick path { animation: draw .35s 2.4s ease-out both; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes road { from { transform: scaleX(0); } }
+@keyframes lane { from { transform: translateX(-100%); } }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 .pnr { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--hair); }
 .pnr span { color: var(--grey); }
 .pnr b { font-size: 24px; font-weight: 600; letter-spacing: .06em; }
