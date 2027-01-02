@@ -99,7 +99,7 @@
   }
   addEventListener("popstate", () => {
     if (step === "details") go("seats");
-    else if (review && !review.tapped) leaveReview().catch(say);
+    else if (review && review.ticket.pnr !== payTried) leaveReview().catch(say);
     else if (step === "ticket") restart();
   });
 
@@ -409,22 +409,57 @@
   });
 
   // The seats are held, and the rider checks the booking. Razorpay opens only when they tap Pay.
-  let review = null;    // {ticket, token, path, tapped}
+  let payTried = "";    // the PNR that Pay was tapped for: a payment for it may be on its way
+  let review = null;    // {ticket, token, path, open}
+  // Razorpay cannot call a page inside these apps, so there it sends the browser to Fleet Manager and back.
+  const IN_APP = /FBA[NV]|Instagram|; wv\)/.test(navigator.userAgent);
   async function pay() {
     const now = review;
-    now.tapped = busy = true;
+    payTried = now.ticket.pnr;
+    busy = true;
     say();
     drawBar();
     try {
       const { payment } = await call(now.path + "pay/", { method: "POST", token: now.token });
       if (!window.Razorpay) await loadScript(payment.script);
-      new window.Razorpay(payment.options).open();
+      const { callback_url: proofUrl, redirect, ...options } = payment.options;
+      const checkout = new window.Razorpay(IN_APP ? payment.options : {
+        ...options,
+        handler: (proof) => { now.open = false; paid(now, proofUrl, proof); },
+        modal: { ondismiss: () => { if (now.open) { now.open = false; reread(now).catch(say); } } },
+      });
+      checkout.open();
+      now.open = !IN_APP;
+      watch(now, checkout);
     } catch (error) {
       if (error.code === "nothing_to_pay") await reread(now).catch(() => { /* the message below is enough */ });
       say(error);
     }
     busy = false;
     drawBar();
+  }
+  // Fleet Manager checks Razorpay's signature and books the seat. The answer cannot be read from here: the ticket tells.
+  async function paid({ ticket, token }, proofUrl, proof) {
+    const { pnr } = ticket;
+    keep({ pnr, token, paid: true });
+    showTicket({ ...ticket, token }, { checking: true });
+    await fetch(proofUrl, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(proof) }).catch(() => { /* Razorpay also tells Fleet Manager itself */ });
+    follow(pnr, token, { paid: true }).catch(say);
+  }
+  // Razorpay may tell Fleet Manager before it tells this page. Then its window closes and the ticket shows.
+  async function watch(now, checkout) {
+    for (let reads = 0; reads < 60; reads++) {
+      await wait(5000);
+      if (!now.open) return;
+      const ticket = await call(now.path, { token: now.token }).catch(() => null);
+      if (!now.open) return;
+      if (ticket && ticket.status === "confirmed") {
+        now.open = false;
+        checkout.close();
+        showTicket({ ...ticket, token: now.token }, { justBooked: true });
+        return;
+      }
+    }
   }
   async function reread({ path, token }) { showTicket({ ...await call(path, { token }), token }); }
   // Gives the seats back first, or the rider would see their own seats as taken.
@@ -437,14 +472,15 @@
 
   // This phone keeps the last ticket. Its token opens the ticket, so it never goes into a link.
   let last = null;      // for a browser that lets no page store anything
-  function keep({ pnr, token }) {
-    last = { pnr, token };
+  function keep({ pnr, token, paid = false }) {
+    last = { pnr, token, paid };
     try { localStorage.setItem(TICKET_KEY, JSON.stringify(last)); } catch { /* private mode */ }
   }
   function kept() {
     try { return JSON.parse(localStorage.getItem(TICKET_KEY)) || last; } catch { return last; }
   }
 
+  const CHECKING = "We are checking your payment";
   const WORDS = { held: "Review and pay", confirmed: "You are booked", expired: "The time to pay ran out", cancelled: "This ticket is cancelled" };
 
   let following = 0;
@@ -452,7 +488,7 @@
     const mine = ++following;
     if (step !== "ticket") go("ticket", { push: step === "seats" });
     const token = ticket.token || kept().token, path = `bookings/${ticket.pnr}/`, box = $("ticket");
-    $("ticket-title").textContent = WORDS[ticket.status] || ticket.status;
+    $("ticket-title").textContent = checking ? CHECKING : WORDS[ticket.status] || ticket.status;
     box.replaceChildren();
     review = ticket.can_pay && !checking ? { ticket, token, path } : null;   // no second payment while we check the first
     drawBar();
@@ -473,10 +509,10 @@
     if (ticket.status === "held" && phoneDigits()) fact("Mobile number", phoneDigits());
     fact("Total", rupees(ticket.total));
     if (ticket.status === "confirmed" && Number(ticket.amount_due)) fact("Still to pay", rupees(ticket.amount_due));
-    if (ticket.status === "held" && ticket.hold_expires_at) add(box, "p", `You are not booked until you pay. We keep your ${ticket.seats.length === 1 ? "seat" : "seats"} until ${clock(ticket.hold_expires_at)}.`, { class: "quiet" });
+    if (review && ticket.hold_expires_at) add(box, "p", `You are not booked until you pay. We keep your ${ticket.seats.length === 1 ? "seat" : "seats"} until ${clock(ticket.hold_expires_at)}.`, { class: "quiet" });
     if (review && ticket.hold_expires_at) {
       const now = review;
-      setTimeout(() => { if (mine === following) reread(now).catch(() => { /* Pay says what is wrong */ }); }, new Date(ticket.hold_expires_at) - Date.now() + 2000);
+      setTimeout(() => { if (mine === following && !now.open) reread(now).catch(() => { /* Pay says what is wrong */ }); }, new Date(ticket.hold_expires_at) - Date.now() + 2000);
     }
     if (ticket.refund_waiting) add(box, "p", "Your payment came, but we could not use it. We will give this money back to you. Call us if you need help.", { class: "warn" });
 
@@ -510,15 +546,23 @@
     else start();
   }
 
-  // After a payment: read the ticket every 3 seconds, for 2 minutes, until it is not "held".
-  async function follow(pnr, token, tries) {
-    for (;;) {
-      const ticket = await call(`bookings/${pnr}/`, { token });
-      const checking = ticket.status === "held" && tries-- > 0;
-      showTicket({ ...ticket, token }, { justBooked: true, checking });
+  // After a payment: read the ticket every 3 seconds, for 2 minutes, until it is booked. A rider who paid
+  // never sees Pay again, also when the time to pay ran out while the bank was slow.
+  async function follow(pnr, token, { paid = false, justBooked = true } = {}) {
+    for (let reads = 0; ; reads++) {
+      const ticket = await call(`bookings/${pnr}/`, { token }).catch((error) => {
+        if (!paid || reads === 40) throw error;
+      });
+      if (!ticket) { await wait(3000); continue; }
+      const checking = paid && ["held", "expired"].includes(ticket.status);
+      showTicket({ ...ticket, token }, { justBooked, checking });
       const mine = following;
       if (!checking) return;
-      $("ticket-title").textContent = "We are checking your payment";
+      if (reads === 40) {
+        add($("ticket"), "p", `Do not pay again. We will confirm your ticket or give your money back. To ask about it, call us with your PNR, ${pnr}.`, { class: "warn" });
+        button($("ticket"), "Check again", "wa", () => follow(pnr, token, { paid }));
+        return;
+      }
       await wait(3000);
       if (mine !== following) return;   // the rider did something else since
     }
@@ -540,10 +584,11 @@
     const saved = kept();
     if (!saved) return;
     const ticket = await call(`bookings/${saved.pnr}/`, { token: saved.token });
-    if (!["held", "confirmed"].includes(ticket.status) || new Date(ticket.arrival) < Date.now()) return;
-    $("kept-text").textContent = `${ticket.status === "held" ? "Not paid yet" : "Your ticket"}: ${town(ticket.from.name)} to ${town(ticket.to.name)}, ${dayName(ticket.departure)}`;
+    const checking = saved.paid && ["held", "expired"].includes(ticket.status);
+    if (!(checking || ["held", "confirmed"].includes(ticket.status)) || new Date(ticket.arrival) < Date.now()) return;
+    $("kept-text").textContent = `${checking ? CHECKING : ticket.status === "held" ? "Not paid yet" : "Your ticket"}: ${town(ticket.from.name)} to ${town(ticket.to.name)}, ${dayName(ticket.departure)}`;
     $("kept").hidden = false;
-    $("kept").onclick = () => showTicket({ ...ticket, token: saved.token });
+    $("kept").onclick = () => follow(saved.pnr, saved.token, { paid: saved.paid, justBooked: checking }).catch(say);
   }
 
   // ---- Start ------------------------------------------------------------------
@@ -594,14 +639,15 @@
     const saved = kept();
     // Only the ticket this phone booked. A link from someone else could open their unpaid ticket for this rider to pay.
     if (saved && saved.pnr === backPnr) {
-      const { token } = saved;
+      const { token } = saved, paid = back.get("status") !== "failed";
+      keep({ pnr: backPnr, token, paid });
       $("ticket-title").textContent = "Loading your ticket…";
       go("ticket", { focus: false });
-      follow(backPnr, token, back.get("status") === "checking" ? 40 : 0).then(() => {
+      follow(backPnr, token, { paid }).then(() => {
         if (back.get("status") === "failed") say({ message: "The payment did not go through. No seat is lost yet: tap Pay to try again." });
       }).catch((error) => {
         $("ticket-title").textContent = "We could not load your ticket";
-        button($("ticket"), "Try again", "pill", () => follow(backPnr, token, 0));
+        button($("ticket"), "Try again", "pill", () => follow(backPnr, token, { paid }));
         say(error);
       });
     } else {
