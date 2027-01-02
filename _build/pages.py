@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the route pages, the hire pages and sitemap.xml. Run from the repo root: python3 _build/pages.py
+"""Writes the route pages, the hire pages, the staff transport page and sitemap.xml. Run from the repo root: python3 _build/pages.py
 
 The times and fares come from _build/timetable.json. The home page (index.html) is not written by this script.
 """
@@ -16,6 +16,7 @@ PHONE, PHONE_TEXT = "+919337000323", "+91 93370 00323"
 TICKET_WHATSAPP, HIRE_WHATSAPP = "16812393370", "919337000323"
 # The ticket number is an automated booking assistant on a US number; saying so stops people taking it for a scam.
 BOT_TEXT = "+1 681 239 3370"
+EMAIL = "zainventures@outlook.com"
 MAPS = "https://www.google.com/maps?cid=4369737631760114957"
 
 TIMETABLE = json.loads((ROOT / "_build/timetable.json").read_text())
@@ -107,6 +108,33 @@ HIRE_PAGES = [
         "other": ("bus-hire-rourkela", "Bus hire in Rourkela"),
     },
 ]
+
+# Yearly staff transport for companies. Add a client here only after it agrees to appear on the site.
+CLIENTS = []
+CONTRACT_MESSAGE = """Hello Zain Ventures India, we want to discuss a yearly staff transport contract.
+
+Company:
+Number of staff:
+Pickup area:
+Work site:
+Shift times:
+Start date:"""
+CONTRACT_PAGE = {
+    "slug": "staff-transport-rourkela",
+    "label": "Staff transport in Rourkela",
+    "title": "Staff Transport in Rourkela: Yearly Bus Contracts | Zain",
+    "description": "Staff transport in Rourkela on yearly contracts. Zain Ventures India carries company employees to and from work in AC and non-AC buses with 20 to 50 seats.",
+    "h1": "Staff transport in Rourkela, on a yearly contract",
+    "lead": "Zain Ventures India carries company staff to and from work. You get AC or non-AC buses with 20 to 50 seats, on a contract of at least one year.",
+    "faq": [
+        ("Who provides staff transport in Rourkela?", "Zain Ventures India provides staff transport for companies on yearly contracts. It is based in Rourkela, Odisha, and has AC and non-AC buses with 20 to 50 seats. Call or WhatsApp {phone}."),
+        ("How long is a staff transport contract?", "At least one year. To hire a bus for one trip, reserve a bus instead."),
+        ("How much does a staff bus contract cost?", "The price depends on the number of staff, the route, the shift times and the type of bus. Send us these details and we reply with a price."),
+        ("Which buses can we have for our staff?", "AC and non-AC buses with 20 to 50 seats."),
+        ("How do we ask for a contract?", "Call or WhatsApp {phone}. Tell us the number of staff, the pickup area, the work site, the shift times and the start date. A person answers."),
+    ],
+    "hindi": "राउरकेला में कंपनी के कर्मचारियों के लिए बस सेवा, कम से कम एक साल के कॉन्ट्रैक्ट पर। 20 से 50 सीट की एसी और नॉन-एसी बसें। कर्मचारियों की संख्या, पिकअप की जगह, काम की जगह और शिफ्ट के समय के साथ {phone} पर फ़ोन या व्हाट्सऐप करें।",
+}
 
 # The train most people try first on this route. Times are from public timetables (NTES, RailYatri, ixigo), checked in December 2026.
 # Trains often run late and timetables change, so the pages say "about" and point to NTES.
@@ -251,7 +279,7 @@ def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHA
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="/"><img src="/logo.webp" alt="" width="28" height="28" />Zain Ventures India</a>
-    <nav class="nav-links" aria-label="Primary"><a href="/rourkela-to-patna-bus/">Rourkela to Patna</a><a href="/patna-to-rourkela-bus/">Patna to Rourkela</a><a href="/bus-hire-rourkela/">Bus hire</a><a href="/car-hire-rourkela/">Car hire</a></nav>
+    <nav class="nav-links" aria-label="Primary"><a href="/rourkela-to-patna-bus/">Rourkela to Patna</a><a href="/patna-to-rourkela-bus/">Patna to Rourkela</a><a href="/bus-hire-rourkela/">Reserve a bus</a><a href="/staff-transport-rourkela/">Staff transport</a><a href="/car-hire-rourkela/">Car hire</a></nav>
     {nav_book}
   </div>
 </header>
@@ -277,6 +305,12 @@ def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHA
 </body>
 </html>
 """
+
+
+def nav_contact(wa, call=True):
+    """Call and WhatsApp in the top bar, which stays on screen. Phones hide them: the bottom bar has the same buttons."""
+    phone = f'<a class="ico" href="tel:{PHONE}" aria-label="Call {PHONE_TEXT}" title="Call {PHONE_TEXT}">{CALL_ICON}</a>' if call else ""
+    return f'<span class="quick">{phone}<a class="ico" href="{wa}" aria-label="WhatsApp" title="WhatsApp">{WA_ICON}</a></span>'
 
 
 def breadcrumb(path, label):
@@ -308,7 +342,7 @@ def faq_parts(faq):
 def more_links(skip):
     links = [(slug(a, b), f"{name(a)} to {name(b)} bus") for a, b in ROUTE_PAGES]
     links += [(t["slug"], f"{name(t['a'])} to {name(t['b'])}: train or bus") for t in TRAIN_PAGES]
-    links += [(h["slug"], h["h1"]) for h in HIRE_PAGES]
+    links += [(h["slug"], h["h1"]) for h in HIRE_PAGES] + [(CONTRACT_PAGE["slug"], CONTRACT_PAGE["label"])]
     return "\n".join(f'        <li><a href="/{path}/">{label}</a></li>' for path, label in links if path != skip)
 
 
@@ -355,7 +389,7 @@ def route_page(a, b):
     <div class="hero">
       <h1>{label}</h1>
       <p class="lead">The Zain {BUS_KIND} leaves {A} at {there['leave']} and reaches {B} at {arrive_text}. {fare_text(a, b)}</p>
-      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{wa}">{WA_ICON}Book on WhatsApp</a></div>
+      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{wa}">{WA_ICON}Book on WhatsApp</a><a class="wa wide-only" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a></div>
     </div>
     <article class="leg">
       <div class="clock">
@@ -439,7 +473,7 @@ def route_page(a, b):
     title = f"{A} to {B} Sleeper Bus: Time, Fare and Booking | Zain Bus"
     description = (f"Zain bus from {A} to {B}: leaves {there['leave']}, arrives {arrive_text}. "
                    f"AC sleeper and seater bus with a washroom. Seats from ₹{there['fare']}. Book online or on WhatsApp.")
-    nav_book = f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
+    nav_book = nav_contact(escape(wa)) + f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
     bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
            f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
            f'  <a class="ghost" href="{wa}" aria-label="Book on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
@@ -494,7 +528,7 @@ def train_page(t):
     <div class="hero">
       <h1>{label}</h1>
       <p class="lead">Train ticket waitlisted, or the coach too crowded? The Zain AC sleeper bus leaves {A} every day at {there['leave']} and reaches {B} at {there['arrive']}. Your seat or berth is confirmed when you book. {fare_text(a, b)}</p>
-      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{escape(wa)}">{WA_ICON}Book on WhatsApp</a></div>
+      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{escape(wa)}">{WA_ICON}Book on WhatsApp</a><a class="wa wide-only" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a></div>
     </div>
   </div>
 
@@ -571,7 +605,7 @@ def train_page(t):
     title = f"{A} to {B} Train or Bus: South Bihar Express vs Zain Bus"
     description = (f"Train waitlisted? The Zain AC sleeper bus leaves {A} daily at {there['leave']} and reaches {B} at {there['arrive']}. "
                    f"Confirmed seat or sleeper berth from ₹{there['fare']}, washroom on board.")
-    nav_book = f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
+    nav_book = nav_contact(escape(wa)) + f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
     bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
            f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
            f'  <a class="ghost" href="{escape(wa)}" aria-label="Book on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
@@ -580,7 +614,7 @@ def train_page(t):
 
 def hire_page(h):
     path = h["slug"]
-    wa = whatsapp(HIRE_WHATSAPP, f"Hi, I want to hire a {'bus' if 'bus' in path else 'car'}.")
+    wa = whatsapp(HIRE_WHATSAPP, f"Hi, I want to {'reserve a bus' if 'bus' in path else 'hire a car'}.\n\nDate:\nRoute:\nGroup size:")
     faq_html, faq_data = faq_parts(h["faq"])
     vehicles = "\n".join(f"        <li><b>{kind}</b> <span>· {detail}</span></li>" for kind, detail in h["vehicles"])
     other_path, other_label = h["other"]
@@ -612,6 +646,14 @@ def hire_page(h):
         <li><b>Pilgrimages</b></li>
         <li><b>Corporate trips</b></li>
       </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Staff transport for companies</h2>
+      <p>Does your company need a bus for its staff all year? We do that on a yearly contract.</p>
+      <a class="more" href="/{CONTRACT_PAGE['slug']}/">See staff transport contracts</a>
     </div>
   </section>
 
@@ -654,10 +696,100 @@ def hire_page(h):
         },
         faq_data,
     ]
-    nav_book = f'<a class="pill" href="tel:{PHONE}">Call</a>'
+    nav_book = nav_contact(wa, call=False) + f'<a class="pill" href="tel:{PHONE}">Call</a>'
     bar = (f'<a class="pill" href="tel:{PHONE}">Call for a price</a>\n'
            f'  <a class="ghost" href="{wa}" aria-label="WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
     return path, page(path, h["title"], h["description"], json_ld, nav_book, body, bar, HIRE_SHARE)
+
+
+def contract_page():
+    c = CONTRACT_PAGE
+    path = c["slug"]
+    wa = escape(whatsapp(HIRE_WHATSAPP, CONTRACT_MESSAGE))
+    mail = escape(f"mailto:{EMAIL}?" + urlencode({"subject": "Yearly staff transport contract", "body": CONTRACT_MESSAGE}, quote_via=quote))
+    faq_html, faq_data = faq_parts(c["faq"])
+    if CLIENTS:
+        clients = '<ul class="list">\n' + "\n".join(f"        <li><b>{escape(client)}</b></li>" for client in CLIENTS) + "\n      </ul>"
+    else:
+        clients = "<p>Two companies have a yearly contract with us today.</p>"
+    links = [(h["slug"], h["h1"]) for h in HIRE_PAGES] + [(slug(a, b), f"{name(a)} to {name(b)} bus") for a, b in ROUTE_PAGES[:2]]
+    link_items = "\n".join(f'        <li><a href="/{to}/">{label}</a></li>' for to, label in links)
+    body = f"""  <div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> › {c['label']}</p>
+    <div class="hero">
+      <h1>{c['h1']}</h1>
+      <p class="lead">{c['lead']}</p>
+      <div class="cta"><a class="pill" href="tel:{PHONE}">Call {PHONE_TEXT}</a><a class="wa" href="{wa}">{WA_ICON}WhatsApp</a><a class="more" href="{mail}">Email us</a></div>
+    </div>
+    <picture class="photo"><source srcset="/photos/fleet.avif" type="image/avif" /><img src="/photos/fleet.jpg" alt="Four Zain buses parked side by side" width="1600" height="1131" /></picture>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Companies we work for</h2>
+      {clients}
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Buses for your staff</h2>
+      <ul class="list">
+        <li><b>AC buses</b> <span>· 20 to 50 seats</span></li>
+        <li><b>Non-AC buses</b> <span>· 20 to 50 seats</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How to start a contract</h2>
+      <ol class="list steps">
+        <li><b>Send us the details.</b> <span>The number of staff, the pickup area, the work site, the shift times and the start date.</span></li>
+        <li><b>Discuss the route and the price.</b> <span>A person answers on <a href="tel:{PHONE}">{PHONE_TEXT}</a>.</span></li>
+        <li><b>Agree the contract.</b> <span>It runs for at least one year.</span></li>
+      </ol>
+      <div class="cta"><a class="pill" href="tel:{PHONE}">Call {PHONE_TEXT}</a><a class="wa" href="{wa}">{WA_ICON}Send the details on WhatsApp</a></div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+{faq_html}
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang="hi">राउरकेला में स्टाफ बस</h2>
+      <p class="hindi" lang="hi">{c['hindi'].replace('{phone}', f'<a href="tel:{PHONE}">{PHONE_TEXT}</a>')}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Other services</h2>
+      <ul class="links">
+{link_items}
+      </ul>
+    </div>
+  </section>"""
+    json_ld = [
+        breadcrumb(path, c["label"]),
+        {
+            "@type": "Service", "@id": f"{SITE}/{path}/#service", "name": c["label"], "alternateName": "Employee transport in Rourkela",
+            "serviceType": "Employee transportation", "description": c["description"], "provider": {"@id": f"{SITE}/#business"},
+            "areaServed": {"@type": "City", "name": "Rourkela"},
+            "audience": {"@type": "BusinessAudience", "audienceType": "Companies that need staff transport"},
+            "availableChannel": {"@type": "ServiceChannel", "servicePhone": PHONE},
+        },
+        faq_data,
+    ]
+    nav_book = nav_contact(wa, call=False) + f'<a class="pill" href="tel:{PHONE}">Call</a>'
+    bar = (f'<a class="pill" href="tel:{PHONE}">Call for a contract</a>\n'
+           f'  <a class="ghost" href="{wa}" aria-label="WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
+    return path, page(path, c["title"], c["description"], json_ld, nav_book, body, bar, HIRE_SHARE)
 
 
 def sitemap(paths):
@@ -671,7 +803,7 @@ def sitemap(paths):
 
 def main():
     pages = ([route_page(a, b) for a, b in ROUTE_PAGES] + [train_page(t) for t in TRAIN_PAGES]
-             + [hire_page(h) for h in HIRE_PAGES])
+             + [hire_page(h) for h in HIRE_PAGES] + [contract_page()])
     for path, html in pages:
         (ROOT / path).mkdir(exist_ok=True)
         (ROOT / path / "index.html").write_text(html)

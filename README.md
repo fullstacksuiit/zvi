@@ -1,11 +1,12 @@
 # Zain Ventures India website
 
-The site at https://zainventures.in. It shows two services: the daily Rourkela ⇄ Patna AC bus, and bus and car hire.
+The site at https://zainventures.in. It shows three services: the daily Rourkela ⇄ Patna AC bus, bus and car hire, and yearly staff transport contracts for companies.
 
 ## Files
 
 - `index.html` — the home page, with the CSS and the JavaScript inline. No web fonts, no libraries. The only outside script is GoatCounter, which counts visitors to the home page without cookies.
 - `rourkela-to-patna-bus/`, `bus-hire-rourkela/` and the other folders — one page for each route and each hire service. Each page targets one search, for example "Rourkela to Gaya bus". A script writes them.
+- `staff-transport-rourkela/` — the page for companies. The same script writes it. To show client names, add them to `CLIENTS` in `_build/pages.py`.
 - `pages.css` — the styles for those pages.
 - `_build/pages.py` — the script that writes those pages and `sitemap.xml`. GitHub Pages does not publish folders that start with `_`.
 - `_build/timetable.json` — the time at each stop and the fare for each pair of stops.
