@@ -38,7 +38,7 @@ The times, the fare and the stops come from Fleet Manager. When they change, upd
 `book.js` reads the buses and the seats from the Fleet Manager booking API, and sends the booking to it. The guide is `docs/booking-api.md` in the fleetmanager repo.
 
 - The seat map comes from Fleet Manager (`seat-map.js`). The payment form comes from Razorpay.
-- After a payment, Razorpay tells the page, and the page sends Razorpay's proof to Fleet Manager. Then the page reads the ticket until it is booked. This needs no setting.
+- After a payment, Razorpay tells the page, and the page sends Razorpay's proof to Fleet Manager. The page also reads the ticket every 5 seconds, and Fleet Manager then asks Razorpay. When the ticket is booked, the page loads again: this closes a payment window that stays open.
 - Inside the Facebook and Instagram apps Razorpay cannot tell the page. There Fleet Manager sends the rider back to the page saved in its ticket settings (`https://zainventures.in/book/`), or to its own ticket page when none is saved.
 - The phone keeps the PNR and the token of the last ticket. The token opens the ticket, so never put it in a link or a log, and never add a visitor counter to `/book/`.
 - When nothing is on sale, or the API does not answer, the page offers WhatsApp, a call and the Fleet Manager booking page.

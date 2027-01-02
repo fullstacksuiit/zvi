@@ -430,7 +430,9 @@
       });
       checkout.open();
       now.open = !IN_APP;
-      watch(now, checkout);
+      // The browser asks before it closes the page. A property, not a listener: Razorpay switches it off to open a UPI app.
+      window.onbeforeunload = (event) => { if (now.open) event.preventDefault(); };
+      watch(now);
     } catch (error) {
       if (error.code === "nothing_to_pay") await reread(now).catch(() => { /* the message below is enough */ });
       say(error);
@@ -443,23 +445,32 @@
     const { pnr } = ticket;
     keep({ pnr, token, paid: true });
     showTicket({ ...ticket, token }, { checking: true });
-    await fetch(proofUrl, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(proof) }).catch(() => { /* Razorpay also tells Fleet Manager itself */ });
-    follow(pnr, token, { paid: true }).catch(say);
+    const sent = fetch(proofUrl, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(proof) }).catch(() => { /* Fleet Manager asks Razorpay itself */ });
+    await Promise.race([sent, wait(8000)]);
+    showPaid(pnr, token);
   }
-  // Razorpay may tell Fleet Manager before it tells this page. Then its window closes and the ticket shows.
-  async function watch(now, checkout) {
-    for (let reads = 0; reads < 60; reads++) {
+  // Razorpay's window can stay open after the payment, and it can ignore close(). Only a new page surely removes it.
+  function showPaid(pnr, token) {
+    if (!keep({ pnr, token, paid: true })) return follow(pnr, token, { paid: true }).catch(say);   // a new page would not know the ticket
+    window.onbeforeunload = null;
+    document.querySelectorAll(".razorpay-container").forEach((box) => box.remove());   // or it may ask "Leave this page?"
+    history.replaceState(null, "", "#" + query({ pnr, status: "checking" }).slice(1));   // location.hash would count as Back
+    location.reload();
+  }
+  // Each read makes Fleet Manager ask Razorpay, so the ticket is found also when the window tells us nothing,
+  // or when the rider closed it. It goes on for 10 minutes: a payment can come after the time to pay.
+  let watched = "";
+  async function watch({ ticket: { pnr }, token, path }) {
+    if (watched === pnr) return;
+    watched = pnr;
+    for (let reads = 0; reads < 120; reads++) {
       await wait(5000);
-      if (!now.open) return;
-      const ticket = await call(now.path, { token: now.token }).catch(() => null);
-      if (!now.open) return;
-      if (ticket && ticket.status === "confirmed") {
-        now.open = false;
-        checkout.close();
-        showTicket({ ...ticket, token: now.token }, { justBooked: true });
-        return;
-      }
+      if (watched !== pnr || (kept() || {}).paid) return;
+      const ticket = await call(path, { token }).catch(() => null);
+      if (watched !== pnr || (kept() || {}).paid) return;
+      if (ticket && (ticket.status === "confirmed" || ticket.refund_waiting)) return showPaid(pnr, token);
     }
+    watched = "";
   }
   async function reread({ path, token }) { showTicket({ ...await call(path, { token }), token }); }
   // Gives the seats back first, or the rider would see their own seats as taken.
@@ -473,8 +484,8 @@
   // This phone keeps the last ticket. Its token opens the ticket, so it never goes into a link.
   let last = null;      // for a browser that lets no page store anything
   function keep({ pnr, token, paid = false }) {
-    last = { pnr, token, paid };
-    try { localStorage.setItem(TICKET_KEY, JSON.stringify(last)); } catch { /* private mode */ }
+    last = { pnr, token, paid: paid === true };   // a ticket from Fleet Manager has its own `paid`, a list
+    try { localStorage.setItem(TICKET_KEY, JSON.stringify(last)); return true; } catch { return false; /* private mode */ }
   }
   function kept() {
     try { return JSON.parse(localStorage.getItem(TICKET_KEY)) || last; } catch { return last; }
@@ -492,6 +503,9 @@
     box.replaceChildren();
     review = ticket.can_pay && !checking ? { ticket, token, path } : null;   // no second payment while we check the first
     drawBar();
+    // Above the ticket, so it is read before Pay: Razorpay's window covers this page.
+    if (review) add(box, "p", "Do not close this page while you pay. If you pay in another app, come back here and wait for “You are booked”.", { class: "warn" });
+    if (checking) add(box, "p", "Do not close this page. This can take up to 2 minutes.", { class: "warn" });
     const card = add(box, "div", "", { class: "leg" });
     if (ticket.status === "confirmed") {
       card.append($("drive").content.cloneNode(true));
@@ -541,6 +555,7 @@
   function restart() {
     following++;
     review = null;
+    watched = "";
     go("seats");
     if (from.value) search(new URLSearchParams(location.search).get("date") || "");
     else start();
@@ -554,11 +569,12 @@
         if (!paid || reads === 40) throw error;
       });
       if (!ticket) { await wait(3000); continue; }
-      const checking = paid && ["held", "expired"].includes(ticket.status);
+      const checking = paid && ["held", "expired"].includes(ticket.status) && !ticket.refund_waiting;
       showTicket({ ...ticket, token }, { justBooked, checking });
       const mine = following;
       if (!checking) return;
       if (reads === 40) {
+        $("ticket").querySelector(".warn").remove();
         add($("ticket"), "p", `Do not pay again. We will confirm your ticket or give your money back. To ask about it, call us with your PNR, ${pnr}.`, { class: "warn" });
         button($("ticket"), "Check again", "wa", () => follow(pnr, token, { paid }));
         return;
