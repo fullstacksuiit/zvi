@@ -110,7 +110,18 @@ HIRE_PAGES = [
 ]
 
 # Yearly staff transport for companies. Add a client here only after it agrees to appear on the site.
-CLIENTS = []
+# (name, line below it, logo file in clients/ or a CLIENT_ICONS key)
+# No Coca-Cola logo: the client is its bottler. No Odisha emblem: the Emblems and Names Act 1950 bars it in business without permission.
+CLIENTS = [
+    ("Rourkela Steel Plant", "Steel Authority of India (SAIL)", "sail.svg"),
+    ("NIT Rourkela", "National Institute of Technology", "nit-rourkela.svg"),
+    ("Hindustan Aqua", "Coca-Cola bottling plant, Rourkela", "bottle"),
+    ("Sports & Youth Services Department", "Government of Odisha", "trophy"),
+]
+CLIENT_ICONS = {
+    "bottle": "M10 2h4M10.5 2v4.5L8.6 9.3A4 4 0 0 0 8 11.400V20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-8.600a4 4 0 0 0-.6-2.100L13.500 6.500V2M8 13h8M8 18h8",
+    "trophy": "M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3.500v1.500A3.500 3.500 0 0 0 7 10M17 5h3.500v1.500A3.500 3.500 0 0 1 17 10M12 14v4M8 21h8M9.500 21a2.500 3 0 0 1 5 0",
+}
 CONTRACT_MESSAGE = """Hello Zain Ventures India, we want to discuss a yearly staff transport contract.
 
 Company:
@@ -710,10 +721,11 @@ def contract_page():
     wa = escape(whatsapp(HIRE_WHATSAPP, CONTRACT_MESSAGE))
     mail = escape(f"mailto:{EMAIL}?" + urlencode({"subject": "Yearly staff transport contract", "body": CONTRACT_MESSAGE}, quote_via=quote))
     faq_html, faq_data = faq_parts(c["faq"])
-    if CLIENTS:
-        clients = '<ul class="list">\n' + "\n".join(f"        <li><b>{escape(client)}</b></li>" for client in CLIENTS) + "\n      </ul>"
-    else:
-        clients = "<p>Two companies have a yearly contract with us today.</p>"
+    # The name is next to the logo, so the logo has an empty alt text and screen readers say the name once.
+    clients = "\n".join(
+        "        <li>" + (f'<svg class="client-i" viewBox="0 0 24 24" aria-hidden="true"><path d="{CLIENT_ICONS[logo]}" /></svg>' if logo in CLIENT_ICONS
+                         else f'<img src="/clients/{logo}" alt="" width="64" height="64" loading="lazy" />')
+        + f"<div><b>{escape(client)}</b><span>{escape(detail)}</span></div></li>" for client, detail, logo in CLIENTS)
     links = [(h["slug"], h["h1"]) for h in HIRE_PAGES] + [(slug(a, b), f"{name(a)} to {name(b)} bus") for a, b in ROUTE_PAGES[:2]]
     link_items = "\n".join(f'        <li><a href="/{to}/">{label}</a></li>' for to, label in links)
     body = f"""  <div class="wrap">
@@ -728,8 +740,10 @@ def contract_page():
 
   <section>
     <div class="wrap">
-      <h2>Companies we work for</h2>
-      {clients}
+      <h2>Clients</h2>
+      <ul class="clients">
+{clients}
+      </ul>
     </div>
   </section>
 

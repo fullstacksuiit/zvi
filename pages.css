@@ -98,6 +98,13 @@ th:last-child { white-space: normal; }
 .list li b { font-weight: 600; }
 .list li span { color: var(--grey); }
 
+.clients { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 24px; padding: 0; list-style: none; }
+.clients li { display: flex; align-items: center; gap: 18px; min-height: 112px; padding: 20px 24px; border-radius: var(--r); background: var(--mist); }
+.clients img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.client-i { flex: none; width: 64px; height: 64px; padding: 12px; fill: none; stroke: var(--gold-deep); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.clients b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+.clients span { display: block; margin-top: 3px; font-size: 14px; color: var(--grey); }
+
 .steps { counter-reset: step; }
 .steps li { display: grid; grid-template-columns: 32px 1fr; counter-increment: step; }
 .steps li::before { content: counter(step); grid-row: span 2; color: var(--gold-deep); font-weight: 600; }
