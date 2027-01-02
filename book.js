@@ -99,20 +99,23 @@
   }
   addEventListener("popstate", () => {
     if (step === "details") go("seats");
+    else if (review && !review.tapped) leaveReview().catch(say);
     else if (step === "ticket") restart();
   });
 
   function drawBar() {
-    const count = picked.seats.length, details = step === "details";
-    $("action").hidden = !(count && (step === "seats" || details));
+    const details = step === "details", paying = step === "ticket" && review;
+    const seats = paying ? review.ticket.seats : picked.seats, total = paying ? review.ticket.total : details && discount ? discount.total : picked.total;
+    $("action").hidden = !(paying || (seats.length && (step === "seats" || details)));
     document.body.classList.toggle("has-action", !$("action").hidden);
-    $("sum").textContent = rupees(details && discount ? discount.total : picked.total);
-    $("sum-note").textContent = plan && plan.open_seating ? plural(count, "seat") : `${count === 1 ? "Seat" : "Seats"} ${picked.seats.join(", ")}`;
-    $("next").textContent = busy ? "Please wait…" : !details ? "Continue" : plan.pay_mode === "online" ? "Pay and book" : "Book, pay on the bus";
+    $("sum").textContent = rupees(total);
+    $("sum-note").textContent = plan && plan.open_seating ? plural(seats.length, "seat") : `${seats.length === 1 ? "Seat" : "Seats"} ${seats.join(", ")}`;
+    $("next").textContent = busy ? "Please wait…" : paying ? `Pay ${rupees(total)}` : !details ? "Continue" : plan.pay_mode === "online" ? "Review booking" : "Book, pay on the bus";
     $("next").disabled = busy;
   }
   $("next").addEventListener("click", () => {
     if (step === "seats") go("details", { push: true });
+    else if (step === "ticket") pay();
     else $("details-form").requestSubmit();
   });
 
@@ -393,8 +396,7 @@
       key = { of: "", value: "" };
       keep(ticket);   // before the payment, which leaves this page
       map.stop();
-      showTicket(ticket, { justBooked: true });
-      if (ticket.payment) await pay(ticket).catch(say);
+      showTicket(ticket, { justBooked: true });   // when it waits for the payment, this is the review
     } catch (error) {
       if (error.code === "key_used") key = { of: "", value: "" };
       if (error.code === "seats_taken") go("seats");
@@ -406,9 +408,29 @@
     drawBar();
   });
 
-  async function pay(ticket) {
-    if (!window.Razorpay) await loadScript(ticket.payment.script);
-    new window.Razorpay(ticket.payment.options).open();
+  // The seats are held, and the rider checks the booking. Razorpay opens only when they tap Pay.
+  let review = null;    // {ticket, token, path, tapped}
+  async function pay() {
+    const now = review;
+    now.tapped = busy = true;
+    say();
+    drawBar();
+    try {
+      const { payment } = await call(now.path + "pay/", { method: "POST", token: now.token });
+      if (!window.Razorpay) await loadScript(payment.script);
+      new window.Razorpay(payment.options).open();
+    } catch (error) {
+      if (error.code === "nothing_to_pay") await reread(now).catch(() => { /* the message below is enough */ });
+      say(error);
+    }
+    busy = false;
+    drawBar();
+  }
+  async function reread({ path, token }) { showTicket({ ...await call(path, { token }), token }); }
+  // Gives the seats back first, or the rider would see their own seats as taken.
+  async function leaveReview() {
+    await call(review.path + "cancel/", { method: "POST", token: review.token });
+    restart();
   }
 
   // ---- Step 5: the ticket -----------------------------------------------------
@@ -423,15 +445,17 @@
     try { return JSON.parse(localStorage.getItem(TICKET_KEY)) || last; } catch { return last; }
   }
 
-  const WORDS = { held: "Pay to finish your booking", confirmed: "You are booked", expired: "The time to pay ran out", cancelled: "This ticket is cancelled" };
+  const WORDS = { held: "Review and pay", confirmed: "You are booked", expired: "The time to pay ran out", cancelled: "This ticket is cancelled" };
 
   let following = 0;
-  function showTicket(ticket, { justBooked = false } = {}) {
-    following++;
+  function showTicket(ticket, { justBooked = false, checking = false } = {}) {
+    const mine = ++following;
     if (step !== "ticket") go("ticket", { push: step === "seats" });
     const token = ticket.token || kept().token, path = `bookings/${ticket.pnr}/`, box = $("ticket");
     $("ticket-title").textContent = WORDS[ticket.status] || ticket.status;
     box.replaceChildren();
+    review = ticket.can_pay && !checking ? { ticket, token, path } : null;   // no second payment while we check the first
+    drawBar();
     const card = add(box, "div", "", { class: "leg" });
     if (ticket.status === "confirmed") {
       card.append($("drive").content.cloneNode(true));
@@ -446,22 +470,23 @@
     fact(ticket.seats.length === 1 ? "Seat" : "Seats", ticket.seat_text);
     fact("Board at", `${ticket.boarding.place === ticket.from.name ? town(ticket.from.name) : ticket.boarding.place}, ${clock(`2027-01-01T${ticket.boarding.time}:00+05:30`)}`);
     fact("Name", ticket.name);
+    if (ticket.status === "held" && phoneDigits()) fact("Mobile number", phoneDigits());
     fact("Total", rupees(ticket.total));
     if (ticket.status === "confirmed" && Number(ticket.amount_due)) fact("Still to pay", rupees(ticket.amount_due));
-    if (ticket.status === "held" && ticket.hold_expires_at) add(box, "p", `We keep your seats until ${clock(ticket.hold_expires_at)}.`, { class: "quiet" });
+    if (ticket.status === "held" && ticket.hold_expires_at) add(box, "p", `You are not booked until you pay. We keep your ${ticket.seats.length === 1 ? "seat" : "seats"} until ${clock(ticket.hold_expires_at)}.`, { class: "quiet" });
+    if (review && ticket.hold_expires_at) {
+      const now = review;
+      setTimeout(() => { if (mine === following) reread(now).catch(() => { /* Pay says what is wrong */ }); }, new Date(ticket.hold_expires_at) - Date.now() + 2000);
+    }
     if (ticket.refund_waiting) add(box, "p", "Your payment came, but we could not use it. We will give this money back to you. Call us if you need help.", { class: "warn" });
 
     if (ticket.status === "cancelled" && ticket.paid && ticket.paid.length) add(box, "p", "Call us if you have a question about your refund.", { class: "quiet" });
 
     const row = add(box, "div", "", { class: "cta" });
-    if (ticket.can_pay) button(row, `Pay ${rupees(ticket.total)}`, "pill", async () => pay(await call(path + "pay/", { method: "POST", token })));
     if (ticket.status === "confirmed") add(row, "a", "Download the ticket", { class: "pill", href: ticket.pdf_url });
-    if (ticket.status === "held") {
-      button(row, "Change seats", "wa", async () => {
-        await call(path + "cancel/", { method: "POST", token });
-        restart();
-      });
-    } else {
+    if (review) {
+      button(row, "Change booking", "wa", leaveReview);
+    } else if (!checking) {
       button(row, "Book another ticket", "wa", restart);
     }
     if (ticket.can_cancel && ticket.status === "confirmed") {
@@ -479,6 +504,7 @@
 
   function restart() {
     following++;
+    review = null;
     go("seats");
     if (from.value) search(new URLSearchParams(location.search).get("date") || "");
     else start();
@@ -488,9 +514,10 @@
   async function follow(pnr, token, tries) {
     for (;;) {
       const ticket = await call(`bookings/${pnr}/`, { token });
-      showTicket({ ...ticket, token }, { justBooked: true });
+      const checking = ticket.status === "held" && tries-- > 0;
+      showTicket({ ...ticket, token }, { justBooked: true, checking });
       const mine = following;
-      if (ticket.status !== "held" || tries-- <= 0) return;
+      if (!checking) return;
       $("ticket-title").textContent = "We are checking your payment";
       await wait(3000);
       if (mine !== following) return;   // the rider did something else since

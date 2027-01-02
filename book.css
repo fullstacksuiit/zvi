@@ -74,6 +74,9 @@ button:disabled { opacity: .5; cursor: default; }
 #seat-map .bsm-seat[aria-pressed="true"] { --seat-back: #a8873f; background: linear-gradient(160deg, #f6e3a8, #d2b673 70%); color: var(--ink); }
 #seat-map .bsm-seat[aria-pressed="true"] small { color: var(--ink); }
 #seat-map .bsm-seat[disabled] { --seat-back: #d3d3da; background: #e3e3e8; color: #8e8e93; box-shadow: none; opacity: 1; }
+#seat-map .bsm-thing { border: 0; border-radius: 11px; background: #ebebf0; color: var(--grey); opacity: 1; }
+/* A tall thing, such as the washroom: the name runs upwards, as it is wider than the column. */
+#seat-map .bsm-thing[style*="span 2"] { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; }
 #seat-map .bsm-seat:focus-visible { outline-color: var(--gold-deep); }
 @media (hover: hover) { #seat-map .bsm-seat:not([disabled]):hover { box-shadow: inset 0 0 0 1.5px var(--gold-deep); } }
 .segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 16px; background: var(--mist); }
