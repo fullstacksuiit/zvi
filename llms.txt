@@ -22,7 +22,7 @@
 - On board: AC, a clean toilet, charging point, reading light, blanket, water bottle, CCTV. There is no WiFi, no entertainment screen and no snacks.
 - Pay online by UPI or card. The e-ticket is instant.
 - Times and fares can change. The booking page shows the current ones for each date.
-- Book online: https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/
+- Book online: https://zainventures.in/book/
 - Book on WhatsApp with our automated booking assistant: https://wa.me/16812393370 (+1 681 239 3370). It replies at any hour.
 - To talk to a person, call or WhatsApp +91 93370 00323.
 

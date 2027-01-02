@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the route pages, the hire pages, the staff transport page and sitemap.xml. Run from the repo root: python3 _build/pages.py
+"""Writes the booking page, the route pages, the hire pages, the staff transport page and sitemap.xml. Run from the repo root: python3 _build/pages.py
 
 The times and fares come from _build/timetable.json. The home page (index.html) is not written by this script.
 """
@@ -11,7 +11,9 @@ from urllib.parse import quote, urlencode
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://zainventures.in"
-BOOKING = "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/"
+# The booking page of Fleet Manager itself: the way out when ours cannot load.
+FLEET_MANAGER = "https://fleetmanager.pythonanywhere.com"
+BACKUP_BOOKING = f"{FLEET_MANAGER}/tickets/zain-ventures-india/"
 PHONE, PHONE_TEXT = "+919337000323", "+91 93370 00323"
 TICKET_WHATSAPP, HIRE_WHATSAPP = "16812393370", "919337000323"
 # The ticket number is an automated booking assistant on a US number; saying so stops people taking it for a scam.
@@ -164,15 +166,11 @@ TRAIN_VIA = "Chakradharpur, Asansol and Jhajha"
 ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="call" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></symbol><symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></symbol></svg>"""
 WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>'
 CALL_ICON = '<svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg>'
+HOME_ICON = ('<svg class="call-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+             '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>')
 MAIL_ICON = ('<svg class="call-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
              '<rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></svg>')
 
-# "See seats" opens the booking page on today's date in India (UTC+5:30). Without the script the link still works.
-DATE_SCRIPT = """<script>
-  document.querySelectorAll("[data-seats]").forEach(function (a) {
-    a.href += "&date=" + new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-  });
-</script>"""
 
 
 def name(key): return TOWNS[key][0]
@@ -218,7 +216,7 @@ def hindi_time(clock):
 
 
 def booking_link(a, b):
-    return BOOKING + "results/?" + urlencode({"from": a, "to": b})
+    return "/book/?" + urlencode({"from": a, "to": b})
 
 
 def fare_text(a, b):
@@ -255,7 +253,7 @@ ROUTE_SHARE = ("og.jpg", 1200, 630, "The Zain bus driving the night route from R
 HIRE_SHARE = ("bus.jpg", 1200, 848, "Four Zain buses parked side by side")
 
 
-def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHARE):
+def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHARE, head="", scripts=""):
     url = f"{SITE}/{path}/"
     graph = json.dumps({"@context": "https://schema.org", "@graph": json_ld}, ensure_ascii=False, indent=1)
     return f"""<!DOCTYPE html>
@@ -271,7 +269,7 @@ def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHA
 <link rel="icon" type="image/png" href="/logo-96.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="stylesheet" href="/pages.css" />
+<link rel="stylesheet" href="/pages.css" />{head}
 <meta property="og:title" content="{escape(title)}" />
 <meta property="og:description" content="{escape(description)}" />
 <meta property="og:type" content="website" />
@@ -312,8 +310,7 @@ def page(path, title, description, json_ld, nav_book, body, bar, share=ROUTE_SHA
 
 <nav class="bar" aria-label="Quick actions">
   {bar}
-</nav>
-{DATE_SCRIPT}
+</nav>{scripts}
 <script src="/app.js" defer></script>
 </body>
 </html>
@@ -391,7 +388,7 @@ def route_page(a, b):
     # Rourkela to Birmitrapur and Rourkela to Simdega are not sold online, so their return trip has no fare and no booking link.
     sold_back = f"{b}>{a}" in FARES
     return_link = (f'<a class="more" href="/{slug(b, a)}/">{B} to {A} bus</a>' if (b, a) in ROUTE_PAGES
-                   else f'<a class="more" href="{escape(booking_link(b, a))}" data-seats>See seats</a>' if sold_back
+                   else f'<a class="more" href="{escape(booking_link(b, a))}">See seats</a>' if sold_back
                    else f'<a class="more" href="tel:{PHONE}">Call {PHONE_TEXT}</a>')
     back_fare = fare_text(b, a) if sold_back else "This trip is not sold online. Call us to ask about it."
     back_arrive = f"{back['arrive']} the next day" if back["next_day"] else back["arrive"]
@@ -402,7 +399,7 @@ def route_page(a, b):
     <div class="hero">
       <h1>{label}</h1>
       <p class="lead">The Zain {BUS_KIND} leaves {A} at {there['leave']} and reaches {B} at {arrive_text}. {fare_text(a, b)}</p>
-      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{wa}">{WA_ICON}Book on WhatsApp</a><a class="wa wide-only" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a></div>
+      <div class="cta"><a class="pill" href="{escape(seats)}">See seats</a><a class="wa" href="{wa}">{WA_ICON}Book on WhatsApp</a><a class="wa wide-only" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a></div>
     </div>
     <article class="leg">
       <div class="clock">
@@ -479,15 +476,15 @@ def route_page(a, b):
             "departureBusStop": bus_stop(a), "arrivalBusStop": bus_stop(b),
             "departureTime": iso_time(there["leave"]), "arrivalTime": iso_time(there["arrive"]),
             "description": f"{BUS_KIND.capitalize()} from {A} to {B}, with a washroom on board. The trip takes {there['duration']}.",
-            "offers": offers(a, b, seats),
+            "offers": offers(a, b, SITE + seats),
         },
         faq_data,
     ]
     title = f"{A} to {B} Sleeper Bus: Time & Fare | Zain Bus"
     description = (f"Zain AC sleeper bus from {A} to {B}: leaves {there['leave']}, arrives {arrive_text}. "
                    f"Washroom on board. Seats from ₹{there['fare']}. Book online or on WhatsApp.")
-    nav_book = nav_contact(escape(wa)) + f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
-    bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
+    nav_book = nav_contact(escape(wa)) + f'<a class="pill" href="{escape(seats)}">Book</a>'
+    bar = (f'<a class="pill" href="{escape(seats)}">Book ticket</a>\n'
            f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
            f'  <a class="ghost" href="{wa}" aria-label="Book on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
     return path, page(path, title, description, json_ld, nav_book, body, bar)
@@ -541,7 +538,7 @@ def train_page(t):
     <div class="hero">
       <h1>{label}</h1>
       <p class="lead">Train ticket waitlisted, or the coach too crowded? The Zain AC sleeper bus leaves {A} every day at {there['leave']} and reaches {B} at {there['arrive']}. Your seat or berth is confirmed when you book. {fare_text(a, b)}</p>
-      <div class="cta"><a class="pill" href="{escape(seats)}" data-seats>See seats</a><a class="wa" href="{escape(wa)}">{WA_ICON}Book on WhatsApp</a><a class="wa wide-only" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a></div>
+      <div class="cta"><a class="pill" href="{escape(seats)}">See seats</a><a class="wa" href="{escape(wa)}">{WA_ICON}Book on WhatsApp</a><a class="wa wide-only" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a></div>
     </div>
   </div>
 
@@ -611,15 +608,15 @@ def train_page(t):
             "provider": {"@id": f"{SITE}/#business"},
             "departureTime": iso_time(there["leave"]), "arrivalTime": iso_time(there["arrive"]),
             "description": f"Daily {BUS_KIND} from {A} to {B}, a confirmed seat or berth when a train ticket is waitlisted. The trip takes {there['duration']}.",
-            "offers": offers(a, b, seats),
+            "offers": offers(a, b, SITE + seats),
         },
         faq_data,
     ]
     title = f"{A} to {B} Train or Bus: South Bihar Express | Zain"
     description = (f"Train waitlisted? The Zain AC sleeper bus leaves {A} daily at {there['leave']} and reaches {B} at {there['arrive']}. "
                    f"Confirmed seat or berth from ₹{there['fare']}, with a washroom.")
-    nav_book = nav_contact(escape(wa)) + f'<a class="pill" href="{escape(seats)}" data-seats>Book</a>'
-    bar = (f'<a class="pill" href="{escape(seats)}" data-seats>Book ticket</a>\n'
+    nav_book = nav_contact(escape(wa)) + f'<a class="pill" href="{escape(seats)}">Book</a>'
+    bar = (f'<a class="pill" href="{escape(seats)}">Book ticket</a>\n'
            f'  <a class="ghost" href="tel:{PHONE}" aria-label="Call">{CALL_ICON}<span>Call</span></a>\n'
            f'  <a class="ghost" href="{escape(wa)}" aria-label="Book on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>')
     return path, page(path, title, description, json_ld, nav_book, body, bar)
@@ -808,6 +805,87 @@ def contract_page():
     return path, page(path, c["title"], c["description"], json_ld, nav_book, body, bar, HIRE_SHARE)
 
 
+def book_page():
+    path, label = "book", "Book a ticket"
+    wa = escape(whatsapp(TICKET_WHATSAPP, "Hi, I want to book a ticket."))
+    towns = json.dumps({key: town[0] for key, town in TOWNS.items()})
+    other_ways = (f'<a class="wa" href="{wa}">{WA_ICON}Book on WhatsApp</a><a class="wa" href="tel:{PHONE}">{CALL_ICON}{PHONE_TEXT}</a>')
+    body = f"""  <div class="wrap book">
+    <p class="error" id="error" role="alert"></p>
+
+    <noscript><style>#step-seats, #find {{ display: none; }}</style><div class="hero"><h1>Book your bus ticket</h1><p class="lead">This page needs JavaScript. You can book another way.</p><div class="cta"><a class="pill" href="{BACKUP_BOOKING}">Open the simple booking page</a>{other_ways}</div></div></noscript>
+
+    <div id="step-seats" class="step">
+      <h1 tabindex="-1">Book your bus ticket</h1>
+      <button class="kept" id="kept" type="button" hidden><span id="kept-text"></span></button>
+      <div class="towns">
+        <label class="field"><span>From</span><select id="from"></select></label>
+        <button class="swap" id="swap" type="button" aria-label="Swap from and to"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" /></svg></button>
+        <label class="field"><span>To</span><select id="to"></select></label>
+      </div>
+      <div class="days" id="days" role="group" aria-label="Day of travel"></div>
+      <div id="buses" aria-live="polite"></div>
+      <div id="seat-box" hidden>
+        <h2>Choose your seats</h2>
+        <div class="segments decks" id="decks" role="group" aria-label="Deck"><button type="button">Lower deck</button><button type="button">Upper deck</button></div>
+        <div id="seat-map"></div>
+      </div>
+    </div>
+
+    <div id="step-details" class="step" hidden>
+      <h2 tabindex="-1">Your details</h2>
+      <p class="quiet" id="trip-line"></p>
+      <form id="details-form">
+        <label class="field"><span>Mobile number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required /></label>
+        <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="80" required /></label>
+        <label class="field" id="boarding-row"><span>Boarding point</span><select name="boarding"></select></label>
+        <div id="passengers"></div>
+        <label class="field"><span>Promo code (optional)</span><input name="promo" autocomplete="off" autocapitalize="characters" maxlength="40" /></label>
+        <div class="offers" id="offers"></div>
+        <p class="quiet" id="promo-note" role="status"></p>
+        <details id="policy"><summary>Cancellation</summary><p id="policy-text"></p></details>
+        <button class="vh" type="submit" tabindex="-1" aria-hidden="true">Book</button>
+      </form>
+    </div>
+
+    <div id="step-ticket" class="step" hidden>
+      <h2 id="ticket-title" tabindex="-1"></h2>
+      <div id="ticket"></div>
+    </div>
+
+    <div id="step-closed" class="step" hidden>
+      <h1 id="closed-title" tabindex="-1">Online booking is closed now</h1>
+      <p class="lead" id="closed-text">Ask us for a ticket on WhatsApp, or call.</p>
+      <div class="cta">{other_ways}<button class="wa" id="closed-again" type="button">Try again</button><a class="more" href="{BACKUP_BOOKING}">Other booking page</a></div>
+    </div>
+
+    <details class="find" id="find">
+      <summary>Find my ticket</summary>
+      <form id="find-form">
+        <label class="field"><span>PNR</span><input name="pnr" autocomplete="off" autocapitalize="characters" maxlength="10" required /></label>
+        <label class="field"><span>Mobile number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required /></label>
+        <button class="pill" type="submit">Open ticket</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="action" id="action" hidden><div class="wrap"><p><b id="sum"></b><span id="sum-note"></span></p><button class="pill" id="next" type="button">Continue</button></div></div>
+
+  <dialog class="install-tip" id="cancel" aria-labelledby="cancel-h">
+    <h2 id="cancel-h">Cancel this ticket?</h2>
+    <p id="cancel-text"></p>
+    <div class="cta"><button type="button" id="cancel-no">Keep the ticket</button><button type="button" id="cancel-yes" class="plain">Cancel the ticket</button></div>
+  </dialog>"""
+    nav_book = nav_contact(wa) + f'<a class="wa home" href="/">{HOME_ICON}Home</a>'
+    bar = (f'<a class="wa" href="{wa}">{WA_ICON}WhatsApp</a>\n'
+           f'  <a class="wa" href="tel:{PHONE}">{CALL_ICON}Call</a>')
+    head = f'<link rel="stylesheet" href="/book.css" />\n<link rel="preconnect" href="{FLEET_MANAGER}" crossorigin />'
+    scripts = f'\n<script type="application/json" id="towns">{towns}</script>\n<script src="/book.js" defer></script>'
+    return path, page(path, "Book Rourkela to Patna Bus Tickets Online | Zain Bus",
+                      "Book Zain AC sleeper bus tickets between Rourkela, Gaya and Patna. Choose your day and seat, pay by UPI or card, and get your e-ticket at once.",
+                      [breadcrumb(path, label)], nav_book, body, bar, head="\n" + head, scripts=scripts)
+
+
 def sitemap(paths):
     today = date.today().isoformat()
     urls = [("", "1.0")] + [(p + "/", "0.8") for p in paths]
@@ -818,7 +896,7 @@ def sitemap(paths):
 
 
 def main():
-    pages = ([route_page(a, b) for a, b in ROUTE_PAGES] + [train_page(t) for t in TRAIN_PAGES]
+    pages = ([book_page()] + [route_page(a, b) for a, b in ROUTE_PAGES] + [train_page(t) for t in TRAIN_PAGES]
              + [hire_page(h) for h in HIRE_PAGES] + [contract_page()])
     for path, html in pages:
         (ROOT / path).mkdir(exist_ok=True)

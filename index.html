@@ -14,7 +14,6 @@
 <link rel="icon" type="image/png" href="logo-96.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="site.webmanifest" />
-<link rel="preconnect" href="https://fleetmanager.pythonanywhere.com" />
 
 <meta name="geo.region" content="IN-OR" />
 <meta name="geo.placename" content="Rourkela, Odisha, India" />
@@ -141,11 +140,11 @@
     "@type": "Offer",
     "price": "1000",
     "priceCurrency": "INR",
-    "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/"
+    "url": "https://zainventures.in/book/"
    },
    "availableChannel": {
     "@type": "ServiceChannel",
-    "serviceUrl": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/",
+    "serviceUrl": "https://zainventures.in/book/",
     "servicePhone": "+919337000323"
    }
   },
@@ -168,9 +167,9 @@
    "arrivalTime": "06:45:00+05:30",
    "description": "Daily AC sleeper and seater bus with a washroom. Leaves Rourkela and arrives in Patna the next morning. The trip takes 13 hours 15 minutes.",
    "offers": [
-    {"@type": "Offer", "name": "Seat", "price": "1000", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
-    {"@type": "Offer", "name": "Single sleeper", "price": "1300", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
-    {"@type": "Offer", "name": "Double sleeper, one berth", "price": "1200", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"}
+    {"@type": "Offer", "name": "Seat", "price": "1000", "priceCurrency": "INR", "url": "https://zainventures.in/book/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Single sleeper", "price": "1300", "priceCurrency": "INR", "url": "https://zainventures.in/book/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Double sleeper, one berth", "price": "1200", "priceCurrency": "INR", "url": "https://zainventures.in/book/", "availability": "https://schema.org/InStock"}
    ]
   },
   {
@@ -192,9 +191,9 @@
    "arrivalTime": "06:05:00+05:30",
    "description": "Daily AC sleeper and seater bus with a washroom. Leaves Patna and arrives in Rourkela the next morning. The trip takes 13 hours 15 minutes.",
    "offers": [
-    {"@type": "Offer", "name": "Seat", "price": "1000", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
-    {"@type": "Offer", "name": "Single sleeper", "price": "1300", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"},
-    {"@type": "Offer", "name": "Double sleeper, one berth", "price": "1200", "priceCurrency": "INR", "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/", "availability": "https://schema.org/InStock"}
+    {"@type": "Offer", "name": "Seat", "price": "1000", "priceCurrency": "INR", "url": "https://zainventures.in/book/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Single sleeper", "price": "1300", "priceCurrency": "INR", "url": "https://zainventures.in/book/", "availability": "https://schema.org/InStock"},
+    {"@type": "Offer", "name": "Double sleeper, one berth", "price": "1200", "priceCurrency": "INR", "url": "https://zainventures.in/book/", "availability": "https://schema.org/InStock"}
    ]
   },
   {
@@ -333,7 +332,7 @@
   .wa:hover { box-shadow: inset 0 0 0 1.5px #25d366; }
   .wa:active { transform: scale(.97); }
   .wa-i { flex: none; width: 20px; height: 20px; fill: #25d366; }
-  a .wa-i:only-child, .alt .wa-i { width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px; }
+  a .wa-i:only-child { width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px; }
 
   .nav { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, .08); }
   .nav .wrap { display: flex; align-items: center; gap: 12px; height: 52px; }
@@ -556,12 +555,6 @@
   .tile.dark span { color: #a1a1a6; }
 
   /* Booking */
-  .book { padding: 96px 0; }
-  .book .lead { margin-top: 12px; }
-  .book-card { margin-top: 36px; border-radius: var(--r); overflow: hidden; background: var(--white); box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 40px 80px -40px rgba(0, 0, 0, .28); }
-  .book-card iframe { display: block; width: 100%; height: 720px; border: 0; color-scheme: light; }
-  .book .alt { margin-top: 18px; font-size: 14px; color: var(--grey); }
-  .book .alt a { color: var(--gold-deep); }
 
   /* Hire */
   .hire { background: var(--mist); padding: 96px 0; }
@@ -639,8 +632,8 @@
     .tile.half { grid-column: span 3; }
     .hire .tiles { grid-template-columns: 1fr 1fr; }
     .hire .tile { grid-column: auto; min-height: 240px; }
-    .times, .book, .hire, .faq { padding-top: 140px; }
-    .book, .hire, .faq { padding-bottom: 140px; }
+    .times, .hire, .faq { padding-top: 140px; }
+    .hire, .faq { padding-bottom: 140px; }
     .foot .wrap { grid-template-columns: 1fr 1fr; }
     .foot .legal, .foot .routes { grid-column: 1 / -1; }
   }
@@ -710,7 +703,7 @@
     <a class="brand" href="#top"><img src="logo.webp" alt="" width="28" height="28" />Zain Ventures India</a>
     <nav class="nav-links" aria-label="Primary"><a href="#times">Timetable</a><a href="#photos">Photos</a><a href="/bus-hire-rourkela/">Reserve a bus</a><a href="/staff-transport-rourkela/">Staff transport</a><a href="#faq">Questions</a></nav>
     <span class="quick-contact"><a class="ico" href="tel:+919337000323" aria-label="Call +91 93370 00323" title="Call +91 93370 00323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg></a><a class="ico" href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket" aria-label="Book on WhatsApp" title="Book on WhatsApp"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg></a></span>
-    <a class="pill" href="#book">Book</a>
+    <a class="pill" href="/book/">Book</a>
   </div>
   <div class="journey" aria-hidden="true"><i></i><b></b></div>
 </header>
@@ -734,7 +727,7 @@
         <div class="hero-text">
         <h1><span class="up" style="--i:0">Rourkela <svg class="both" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" /></svg><span class="vh">to and from</span> Patna,</span><span class="up" style="--i:1">every day.</span></h1>
         <p class="lead up" style="--i:2">A calm, comfortable ride across three states.</p>
-        <form class="find up" style="--i:3" action="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/" method="get" target="booking">
+        <form class="find up" style="--i:3" action="/book/" method="get">
           <div class="pair">
             <label class="field"><span>From</span><select name="from"><option value="ROURKELA" selected>Rourkela</option><option value="BIRMITRAPUR">Birmitrapur</option><option value="SIMDEGA">Simdega</option><option value="GUMLA">Gumla</option><option value="LOHARDEGA">Lohardaga</option><option value="CHATRA">Chatra</option><option value="GAYA JI">Gayaji</option><option value="JEHANABAD">Jehanabad</option><option value="PATNA">Patna</option></select></label>
             <label class="field"><span>To</span><select name="to"><option value="ROURKELA">Rourkela</option><option value="BIRMITRAPUR">Birmitrapur</option><option value="SIMDEGA">Simdega</option><option value="GUMLA">Gumla</option><option value="LOHARDEGA">Lohardaga</option><option value="CHATRA">Chatra</option><option value="GAYA JI">Gayaji</option><option value="JEHANABAD">Jehanabad</option><option value="PATNA" selected>Patna</option></select></label>
@@ -765,7 +758,7 @@
           </div>
           <p class="via">Via Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji and Jehanabad.</p>
           <p class="fare"><b>₹1000</b> a seat, <b>₹1300</b> a single sleeper, <b>₹1200</b> a double sleeper berth. Shorter trips cost less.</p>
-          <a class="more seats" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&amp;to=PATNA" target="booking">See seats</a>
+          <a class="more seats" href="/book/?from=ROURKELA&amp;to=PATNA">See seats</a>
           <a class="more" href="/rourkela-to-patna-bus/">All stops and fares</a>
         </article>
         <article class="leg">
@@ -777,7 +770,7 @@
           </div>
           <p class="via">Via Jehanabad, Gayaji, Chatra, Lohardaga, Gumla, Simdega and Birmitrapur.</p>
           <p class="fare"><b>₹1000</b> a seat, <b>₹1300</b> a single sleeper, <b>₹1200</b> a double sleeper berth. Shorter trips cost less.</p>
-          <a class="more seats" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=PATNA&amp;to=ROURKELA" target="booking">See seats</a>
+          <a class="more seats" href="/book/?from=PATNA&amp;to=ROURKELA">See seats</a>
           <a class="more" href="/patna-to-rourkela-bus/">All stops and fares</a>
         </article>
       </div>
@@ -829,15 +822,6 @@
     </div>
   </section>
 
-  <section class="book" id="book">
-    <div class="wrap">
-      <h2 class="title">Book your seat.</h2>
-      <p class="lead">The booking page shows the current times and fares for each date.</p>
-      <div class="book-card"><iframe src="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/" title="Book bus tickets" name="booking" loading="lazy"></iframe></div>
-      <p class="alt">Booking not showing? <a href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/">Open the booking page</a> or <a href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>book on WhatsApp</a>.</p>
-    </div>
-  </section>
-
   <section class="hire" id="hire">
     <div class="wrap">
       <h2 class="title">A bus for your group or your company.</h2>
@@ -854,7 +838,7 @@
   <section class="faq" id="faq">
     <div class="wrap">
       <h2 class="title">Questions</h2>
-      <details><summary>How do I book a bus ticket to Patna?</summary><p>Book online on our <a href="#book">booking page</a>, or on WhatsApp with our automated booking assistant at <a href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket">+1 681 239 3370</a>. It replies at any hour. To talk to a person, call or WhatsApp <a href="tel:+919337000323">+91 93370 00323</a>.</p></details>
+      <details><summary>How do I book a bus ticket to Patna?</summary><p>Book online on our <a href="/book/">booking page</a>, or on WhatsApp with our automated booking assistant at <a href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket">+1 681 239 3370</a>. It replies at any hour. To talk to a person, call or WhatsApp <a href="tel:+919337000323">+91 93370 00323</a>.</p></details>
       <details><summary>Where does the bus stop?</summary><p>Rourkela, Birmitrapur, Simdega, Gumla, Lohardaga, Chatra, Gayaji, Jehanabad and Patna. The bus runs daily in both directions.</p></details>
       <details><summary>What are the bus times and fares?</summary><p>The bus leaves Rourkela at 5:30 PM and reaches Patna at 6:45 AM the next day. It leaves Patna at 4:50 PM and reaches Rourkela at 6:05 AM the next day. A seat for the full trip costs ₹1000, a single sleeper ₹1300 and a double sleeper ₹1200 for each berth. The booking page shows the current times and fares for each date.</p></details>
       <details><summary>Which type of bus is it?</summary><p>An AC sleeper and seater bus with a washroom. The lower deck has 24 seats and 5 single sleepers. The upper deck has 17 sleepers: 5 single and 12 double, which are two berths side by side. It has air suspension on both axles, so the ride stays smooth over bumps.</p></details>
@@ -879,7 +863,7 @@
 <a class="top" href="#top" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 9 5.5l6 6" /></svg></a>
 
 <nav class="bar" aria-label="Quick actions">
-  <a class="pill" href="#book">Book ticket</a>
+  <a class="pill" href="/book/">Book ticket</a>
   <a class="ghost call" href="tel:+919337000323" aria-label="Call"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg><span>Call</span></a>
   <a class="ghost" href="https://wa.me/16812393370?text=Hi,%20I%20want%20to%20book%20a%20ticket" aria-label="Book on WhatsApp"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg><span>Book on WhatsApp</span></a>
 </nav>
@@ -1004,7 +988,7 @@
       toTop.classList.toggle("show", scrollY > innerHeight * 0.8);
       journey.style.setProperty("--page", Math.min(1, Math.max(0, page)).toFixed(4));
     }
-    // Search: default to today, swap the towns, and bring the booking card into view with the result.
+    // Search: default to today, and swap the towns. The result opens on the booking page.
     var form = document.querySelector(".find"), from = form.elements.from, to = form.elements.to, date = form.elements.date;
     // The bus runs on India time, so "today" is the date in India (UTC+5:30), not the date on the device.
     function todayInIndia() { return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10); }
@@ -1026,13 +1010,11 @@
       b.addEventListener("click", function () { date.value = dayFromToday(+b.dataset.day); markDay(); fillWhatsApp(); });
     });
     ["change", "input", "blur"].forEach(function (type) { date.addEventListener(type, markDay); });
-    function toBooking() { document.getElementById("book").scrollIntoView({ behavior: "smooth" }); }
     function check() { to.setCustomValidity(from.value === to.value ? "Choose two different towns." : ""); }
     from.addEventListener("change", check); to.addEventListener("change", check);
     form.querySelector(".swap").addEventListener("click", function () {
       var keep = from.value; from.value = to.value; to.value = keep; check(); this.classList.toggle("turn");
     });
-    form.addEventListener("submit", toBooking);
 
     // On a mouse and keyboard, From and To open a menu of the stops grouped by state. The selects stay, so the form and the phone picker work as before.
     var STATES = [["Odisha", ["ROURKELA", "BIRMITRAPUR"]], ["Jharkhand", ["SIMDEGA", "GUMLA", "LOHARDEGA", "CHATRA"]], ["Bihar", ["GAYA JI", "JEHANABAD", "PATNA"]]];
@@ -1151,11 +1133,6 @@
     [from, to, date].forEach(function (field) { field.addEventListener("change", fillWhatsApp); field.addEventListener("input", fillWhatsApp); });
     form.querySelector(".swap").addEventListener("click", fillWhatsApp);
     fillWhatsApp();
-    document.querySelectorAll(".seats").forEach(function (a) {
-      var base = a.href;
-      a.href = base + "&date=" + todayInIndia();
-      a.addEventListener("click", function () { a.href = base + "&date=" + todayInIndia(); toBooking(); });
-    });
 
     function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
     addEventListener("scroll", queue, { passive: true });

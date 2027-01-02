@@ -10,7 +10,7 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  // The booking page, WhatsApp and calls must always be live, so the worker only handles this site's files.
+  // The booking API, WhatsApp and calls must always be live, so the worker only handles this site's files.
   if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
   event.respondWith(fetch(request).then((response) => {
     if (response.ok) {

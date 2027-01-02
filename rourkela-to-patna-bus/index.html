@@ -80,21 +80,21 @@
      "name": "Seat",
      "price": "1000",
      "priceCurrency": "INR",
-     "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&to=PATNA"
+     "url": "https://zainventures.in/book/?from=ROURKELA&to=PATNA"
     },
     {
      "@type": "Offer",
      "name": "Single sleeper",
      "price": "1300",
      "priceCurrency": "INR",
-     "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&to=PATNA"
+     "url": "https://zainventures.in/book/?from=ROURKELA&to=PATNA"
     },
     {
      "@type": "Offer",
      "name": "Double sleeper, one berth",
      "price": "1200",
      "priceCurrency": "INR",
-     "url": "https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&to=PATNA"
+     "url": "https://zainventures.in/book/?from=ROURKELA&to=PATNA"
     }
    ]
   },
@@ -161,7 +161,7 @@
   <div class="wrap">
     <a class="brand" href="/"><img src="/logo.webp" alt="" width="28" height="28" />Zain Ventures India</a>
     <nav class="nav-links" aria-label="Primary"><a href="/rourkela-to-patna-bus/">Rourkela to Patna</a><a href="/patna-to-rourkela-bus/">Patna to Rourkela</a><a href="/bus-hire-rourkela/">Reserve a bus</a><a href="/staff-transport-rourkela/">Staff transport</a><a href="/car-hire-rourkela/">Car hire</a></nav>
-    <span class="quick"><a class="ico" href="tel:+919337000323" aria-label="Call +91 93370 00323" title="Call +91 93370 00323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg></a><a class="ico" href="https://wa.me/16812393370?text=Hi%2C%20I%20want%20to%20book%20a%20ticket%20from%20Rourkela%20to%20Patna." aria-label="WhatsApp" title="WhatsApp"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg></a></span><a class="pill" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&amp;to=PATNA" data-seats>Book</a>
+    <span class="quick"><a class="ico" href="tel:+919337000323" aria-label="Call +91 93370 00323" title="Call +91 93370 00323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg></a><a class="ico" href="https://wa.me/16812393370?text=Hi%2C%20I%20want%20to%20book%20a%20ticket%20from%20Rourkela%20to%20Patna." aria-label="WhatsApp" title="WhatsApp"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg></a></span><a class="pill" href="/book/?from=ROURKELA&amp;to=PATNA">Book</a>
   </div>
 </header>
 
@@ -171,7 +171,7 @@
     <div class="hero">
       <h1>Rourkela to Patna bus</h1>
       <p class="lead">The Zain AC sleeper and seater bus leaves Rourkela at 5:30 PM and reaches Patna at 6:45 AM the next day. A seat costs ₹1000. A single sleeper costs ₹1300. A double sleeper costs ₹1200 for each berth.</p>
-      <div class="cta"><a class="pill" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&amp;to=PATNA" data-seats>See seats</a><a class="wa" href="https://wa.me/16812393370?text=Hi%2C%20I%20want%20to%20book%20a%20ticket%20from%20Rourkela%20to%20Patna."><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>Book on WhatsApp</a><a class="wa wide-only" href="tel:+919337000323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg>+91 93370 00323</a></div>
+      <div class="cta"><a class="pill" href="/book/?from=ROURKELA&amp;to=PATNA">See seats</a><a class="wa" href="https://wa.me/16812393370?text=Hi%2C%20I%20want%20to%20book%20a%20ticket%20from%20Rourkela%20to%20Patna."><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg>Book on WhatsApp</a><a class="wa wide-only" href="tel:+919337000323"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg>+91 93370 00323</a></div>
     </div>
     <article class="leg">
       <div class="clock">
@@ -299,15 +299,10 @@
 </footer>
 
 <nav class="bar" aria-label="Quick actions">
-  <a class="pill" href="https://fleetmanager.pythonanywhere.com/tickets/zain-ventures-india/results/?from=ROURKELA&amp;to=PATNA" data-seats>Book ticket</a>
+  <a class="pill" href="/book/?from=ROURKELA&amp;to=PATNA">Book ticket</a>
   <a class="ghost" href="tel:+919337000323" aria-label="Call"><svg class="call-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#call" /></svg><span>Call</span></a>
   <a class="ghost" href="https://wa.me/16812393370?text=Hi%2C%20I%20want%20to%20book%20a%20ticket%20from%20Rourkela%20to%20Patna." aria-label="Book on WhatsApp"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg><span>WhatsApp</span></a>
 </nav>
-<script>
-  document.querySelectorAll("[data-seats]").forEach(function (a) {
-    a.href += "&date=" + new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-  });
-</script>
 <script src="/app.js" defer></script>
 </body>
 </html>

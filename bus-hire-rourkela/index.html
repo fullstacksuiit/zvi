@@ -232,11 +232,6 @@
   <a class="pill" href="tel:+919337000323">Call for a price</a>
   <a class="ghost" href="https://wa.me/919337000323?text=Hi%2C%20I%20want%20to%20reserve%20a%20bus.%0A%0ADate%3A%0ARoute%3A%0AGroup%20size%3A" aria-label="WhatsApp"><svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa" /></svg><span>WhatsApp</span></a>
 </nav>
-<script>
-  document.querySelectorAll("[data-seats]").forEach(function (a) {
-    a.href += "&date=" + new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-  });
-</script>
 <script src="/app.js" defer></script>
 </body>
 </html>
